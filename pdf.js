@@ -259,7 +259,10 @@ function buildEddRows(submission) {
       pad.notRequired ? 'Not required. Explanation: ' + (pad.explanation || '—') : names(pad)],
     ['4.1. Vulnerable Activity notices filed with SAT (last 3 months)',
       a.vaNotices ? names(a.vaNotices) : 'Not applicable (not registered in the Padrón).'],
-    ['5. Latest annual tax return (or substitute information)', names(a.taxReturn)],
+    ['5. Latest annual tax return',
+      (a.taxReturn && a.taxReturn.notFiledYet
+        ? 'No annual return filed yet (recently incorporated). Substitute documents (monthly ISR/IVA returns or financial statements):\n'
+        : '') + names(a.taxReturn)],
     ["6. Photos of the company's operation", names(a.photos)],
     ['7. I declare under oath that the information in this form is true and accurate, and that I have not omitted any relevant information that could affect this process.', a.declarationOath || '—'],
     ["8. I declare that I am not a politically exposed person (PEP), nor the company's UBOs, shareholders or other legal representatives.", a.declarationPep || '—'],

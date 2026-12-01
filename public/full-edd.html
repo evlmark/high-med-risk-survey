@@ -200,7 +200,9 @@
       <!-- Q14: Latest annual tax return -->
       <section class="question-block" data-question="taxReturn">
         <h2 class="question-title required" data-i18n="edd.tax.title" data-qnum="14">14. Latest annual tax return</h2>
-        <p class="question-hint" data-i18n="edd.tax.hint">Attach the company's latest annual tax return.</p>
+        <p class="question-hint" id="tax-hint" data-i18n="edd.tax.hint">Attach the company's latest annual tax return.</p>
+        <label class="opt-out"><input type="checkbox" id="tax-not-filed"> <span data-i18n="edd.tax.notFiled">The company has not filed its first annual tax return yet (it was recently incorporated).</span></label>
+        <p class="question-hint" id="tax-sub-hint" data-i18n="edd.tax.subHint" hidden>Attach the monthly income tax (ISR) and VAT (IVA) returns filed since incorporation, with their SAT receipts.</p>
         <div class="file-upload-wrap multi-upload" id="tax-wrap">
           <label><span data-i18n="field.docsMax">Documents, max 10 MB each</span> <input type="file" accept="*" multiple></label>
           <ul class="file-list" data-file-list></ul>

@@ -391,6 +391,7 @@ const regAnswers = (extra) => Object.assign({
     ['basic_edd empty', { id: 9, survey_type: 'basic_edd', answers: { legalRepName: 'X' } }],
     ['advanced_edd', { id: 6, survey_type: 'advanced_edd', answers: eddAnswers() }],
     ['full_edd', { id: 10, survey_type: 'full_edd', answers: Object.assign(basicAnswers(), eddAnswers()) }],
+    ['advanced_edd tax not filed', { id: 12, survey_type: 'advanced_edd', answers: eddAnswers({ taxReturn: { notFiledYet: true, files: [doc('isr-oct.pdf', 100)] } }) }],
     ['full_edd empty', { id: 11, survey_type: 'full_edd', answers: { legalRepName: 'X' } }],
     ['advanced_edd not-required', { id: 7, survey_type: 'advanced_edd', answers: eddAnswers({ licenses: { notRequired: true, files: [] }, padron: { notRequired: true, explanation: 'n/a', files: [] }, vaNotices: null }) }],
     ['corrupt signature', { id: 5, survey_type: 'medium', answers: Object.assign(baseAnswers([]), { signature: 'data:image/png;base64,' + Buffer.from('not a png').toString('base64') }) }],

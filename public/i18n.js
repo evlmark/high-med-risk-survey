@@ -268,7 +268,9 @@
       'edd.notices.hint': 'Adjunte los acuses de los avisos de Actividades Vulnerables que su empresa presentó ante el SAT en los últimos 3 meses, incluidos los avisos «sin operaciones».',
 
       'edd.tax.title': '5. Declaración anual de impuestos más reciente',
-      'edd.tax.hint': 'Adjunte la declaración anual más reciente de la empresa. Si la empresa es de reciente creación y aún no la ha presentado, adjunte información sustituta, como sus declaraciones mensuales de IVA o ISR.',
+      'edd.tax.hint': 'Adjunte la declaración anual más reciente de la empresa, con su acuse de recibo del SAT.',
+      'edd.tax.notFiled': 'La empresa aún no ha presentado su primera declaración anual (es de reciente creación).',
+      'edd.tax.subHint': 'Adjunte las declaraciones mensuales de ISR e IVA presentadas desde la constitución de la empresa, con sus acuses del SAT. Si todavía no ha presentado ninguna, adjunte sus estados financieros más recientes firmados por el representante legal y el contador.',
 
       'edd.photos.title': '6. Fotografías de la operación de la empresa (mínimo 3)',
       'edd.photos.hint': 'Cargue al menos 3 fotografías que muestren dónde y cómo opera el negocio, por ejemplo:<ul><li>Sus oficinas, tienda o cualquier otro lugar donde se realiza la actividad económica.</li><li>Si vende productos o mercancías: los productos, el almacén donde los guarda y/o el espacio donde los vende.</li><li>Si su actividad incluye operaciones logísticas: los medios que utiliza (vehículos de la empresa, guías de mensajería, mercancía lista para enviarse).</li><li>Espacios de manufactura como fábricas, plantas de ensamble u otras instalaciones de procesamiento.</li></ul>',
@@ -280,7 +282,8 @@
       'err.edd.padron': 'Pregunta 4: adjunte el acuse de alta en el Padrón, o marque la casilla si no se requiere.',
       'err.edd.padronWhy': 'Pregunta 4: explique por qué la empresa no requiere el registro.',
       'err.edd.notices': 'Pregunta 4.1: adjunte los acuses de los avisos de los últimos 3 meses.',
-      'err.edd.tax': 'Pregunta 5: adjunte la declaración anual más reciente (o la información sustituta).',
+      'err.edd.tax': 'Pregunta 5: adjunte la declaración anual más reciente, o marque la casilla si aún no la ha presentado.',
+      'err.edd.taxSub': 'Pregunta 5: adjunte las declaraciones mensuales de ISR e IVA o los estados financieros más recientes.',
       'err.edd.photos': 'Pregunta 6: cargue al menos 3 fotografías.',
       'err.edd.oath': 'Pregunta 7: seleccione Sí o No.',
       'err.edd.pep': 'Pregunta 8: seleccione Sí o No.',
@@ -607,7 +610,9 @@
       'edd.notices.hint': 'Attach the receipts of the Vulnerable Activity notices your company filed with SAT in the last 3 months, including any "no transactions" notices.',
 
       'edd.tax.title': '5. Latest annual tax return',
-      'edd.tax.hint': "Attach the company's latest annual tax return. If the company was recently incorporated and has not filed one yet, attach substitute information, such as its monthly VAT or income tax returns.",
+      'edd.tax.hint': "Attach the company's latest annual tax return, with its SAT filing receipt.",
+      'edd.tax.notFiled': 'The company has not filed its first annual tax return yet (it was recently incorporated).',
+      'edd.tax.subHint': "Attach the monthly income tax (ISR) and VAT (IVA) returns filed since incorporation, with their SAT receipts. If none have been filed yet, attach the company's latest financial statements signed by the legal representative and the accountant.",
 
       'edd.photos.title': "6. Photos of the company's operation (at least 3)",
       'edd.photos.hint': "Upload at least 3 photos showing where and how the business operates, for example:<ul><li>Your offices, store or any other place where the economic activity is carried out.</li><li>If you sell products or goods: the products, the warehouse where you keep them and/or the space where you sell them.</li><li>If your activity involves logistics: the means you use (company vehicles, courier waybills, merchandise ready to be shipped).</li><li>Manufacturing spaces such as factories, assembly plants or other processing facilities.</li></ul>",
@@ -619,7 +624,8 @@
       'err.edd.padron': 'Question 4: attach the Padrón registration acknowledgment, or tick the box if it is not required.',
       'err.edd.padronWhy': 'Question 4: explain why the company does not require the registration.',
       'err.edd.notices': 'Question 4.1: attach the notice receipts for the last 3 months.',
-      'err.edd.tax': 'Question 5: attach the latest annual tax return (or substitute information).',
+      'err.edd.tax': 'Question 5: attach the latest annual tax return, or tick the box if it has not been filed yet.',
+      'err.edd.taxSub': 'Question 5: attach the monthly ISR and VAT returns or the latest financial statements.',
       'err.edd.photos': 'Question 6: upload at least 3 photos.',
       'err.edd.oath': 'Question 7: select Yes or No.',
       'err.edd.pep': 'Question 8: select Yes or No.',

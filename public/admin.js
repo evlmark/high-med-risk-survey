@@ -454,7 +454,7 @@
     licenses: '3. Licenses, registrations or authorizations required for the economic activity',
     padron: "4. Registration in SAT's Padrón de Actividades Vulnerables",
     vaNotices: '4.1. Vulnerable Activity notices filed with SAT (last 3 months)',
-    taxReturn: '5. Latest annual tax return (or substitute information)',
+    taxReturn: '5. Latest annual tax return',
     photos: "6. Photos of the company's operation",
     oath: '7. Declaration under oath (information is true and accurate).',
     pep: '8. Declaration of not being a politically exposed person (PEP).'
@@ -465,7 +465,7 @@
     licenses: '12. Licenses, registrations or authorizations required for the economic activity',
     padron: "13. Registration in SAT's Padrón de Actividades Vulnerables",
     vaNotices: '13.1. Vulnerable Activity notices filed with SAT (last 3 months)',
-    taxReturn: '14. Latest annual tax return (or substitute information)',
+    taxReturn: '14. Latest annual tax return',
     photos: "15. Photos of the company's operation",
     oath: '16. Declaration under oath (information is true and accurate).',
     pep: '17. Declaration of not being a politically exposed person (PEP).'
@@ -523,7 +523,10 @@
       ? fmtFileList(a.vaNotices)
       : '<span class="muted">Not applicable — the company declared it is not registered in the Padrón.</span>'));
 
-    rows.push(row(L.taxReturn, fmtFileList(a.taxReturn)));
+    var tax = a.taxReturn || {};
+    rows.push(row(L.taxReturn, (tax.notFiledYet
+      ? '<span class="muted">No annual return filed yet (recently incorporated). Substitute documents — monthly ISR/IVA returns or financial statements:</span>'
+      : '') + fmtFileList(tax)));
     rows.push(row(L.photos, fmtPhotos(a.photos)));
     if (partOnly) return;
     rows.push(row(L.oath, escapeHtml(a.declarationOath)));

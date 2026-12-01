@@ -105,6 +105,17 @@
     padronNone.addEventListener('change', updatePadron);
     updatePadron();
 
+    // --- Q5: a recently incorporated company has no annual return yet; it attaches
+    // its monthly ISR/IVA returns (or financial statements) instead. Files picked for
+    // one case are dropped on switching, so they cannot end up mislabelled.
+    const taxNotFiled = document.getElementById('tax-not-filed');
+    function updateTax() {
+      document.getElementById('tax-hint').hidden = taxNotFiled.checked;
+      document.getElementById('tax-sub-hint').hidden = !taxNotFiled.checked;
+    }
+    taxNotFiled.addEventListener('change', function () { buckets.taxReturn.clear(); updateTax(); });
+    updateTax();
+
     // --- Photo compression: phone photos are several MB each; re-encode to a
     // 2000px JPEG. createImageBitmap decodes the Blob directly, so no blob: URL is
     // needed (the CSP only allows 'self' and data: images). Anything that cannot be
@@ -161,7 +172,7 @@
         if (!buckets.padron.files.length) errors.push(te('err.edd.padron'));
         if (!buckets.vaNotices.files.length) errors.push(te('err.edd.notices'));
       }
-      if (!buckets.taxReturn.files.length) errors.push(te('err.edd.tax'));
+      if (!buckets.taxReturn.files.length) errors.push(te(taxNotFiled.checked ? 'err.edd.taxSub' : 'err.edd.tax'));
       if (buckets.photos.files.length < MIN_PHOTOS) errors.push(te('err.edd.photos'));
       return errors;
     }
@@ -198,7 +209,7 @@
           licenses: { notRequired: licensesNone.checked, description: val('licenses-text'), files: files.licenses },
           padron: { notRequired: padronNotRequired, explanation: val('padron-why'), files: files.padron },
           vaNotices: padronNotRequired ? null : { files: files.vaNotices },
-          taxReturn: { files: files.taxReturn },
+          taxReturn: { notFiledYet: taxNotFiled.checked, files: files.taxReturn },
           photos: { files: files.photos },
         };
       });
