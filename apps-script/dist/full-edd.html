@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Additional questions</title>
+  <style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+  background: #f5f5f5;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  background: #fff;
+  min-height: 100vh;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 40px 40px 64px;
+    margin: 24px auto;
+    min-height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.header {
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.header-desc {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: #666;
+}
+
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.main-link {
+  display: block;
+  padding: 16px 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1a1a1a;
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.main-link:hover {
+  background: #eee;
+  border-color: #3A4E99;
+  color: #3A4E99;
+}
+
+.survey-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.question-block {
+  padding: 0;
+}
+
+.question-block.hidden {
+  display: none !important;
+}
+
+.question-title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* Red asterisk on mandatory questions. Rendered via ::after so it survives the
+   i18n pass, which overwrites the element's textContent on every language switch. */
+.question-title.required::after {
+  content: " *";
+  color: #d64545;
+  font-weight: 700;
+}
+
+.question-hint {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.jurisdictions-list-details {
+  margin: 8px 0 12px;
+  font-size: 0.9rem;
+}
+
+.jurisdictions-list-summary {
+  display: inline-block;
+  padding: 6px 14px;
+  font-weight: 500;
+  color: #3A4E99;
+  background: transparent;
+  border: 1px solid #3A4E99;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.jurisdictions-list-summary::-webkit-details-marker {
+  display: none;
+}
+
+.jurisdictions-list-summary:hover {
+  background: #3A4E99;
+  color: #fff;
+}
+
+.jurisdictions-list {
+  margin-top: 10px;
+  padding: 12px 14px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: #555;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  line-height: 1.6;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+/* Fixed size for Safari/Chrome so radio/checkbox don't shift when selected */
+.options input[type="checkbox"],
+.options input[type="radio"] {
+  flex: 0 0 20px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  padding: 0;
+  accent-color: #3A4E99;
+}
+
+/* Text part of option: flex so it doesn't push the input */
+.options .option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Options disabled while "None of the above" is selected */
+.options label.option-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.options-long label {
+  align-items: flex-start;
+}
+
+.options-long input {
+  margin-top: 4px;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  resize: vertical;
+  min-height: 120px;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #3A4E99;
+  box-shadow: 0 0 0 3px rgba(58, 78, 153, 0.15);
+}
+
+.add-entity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-primary {
+  background: #3A4E99;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #2E3E7A;
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+  background: #e5e5e5;
+}
+
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.entity-card {
+  padding: 16px;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.entity-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.entity-card-header h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.btn-remove-card {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: #c62828;
+  background: transparent;
+  border: 1px solid #ef9a9a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-remove-card:hover {
+  background: #ffebee;
+}
+
+.entity-card .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entity-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+}
+
+.entity-card input[type="text"] {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.entity-card input:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.entity-card-upload-title {
+  margin: 12px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* The dashed drop-zone is shared by uploads inside entity cards and the
+   standalone document questions on the registered-company surveys. */
+.file-upload-wrap {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  background: #fafafa;
+}
+
+.file-upload-wrap.has-file {
+  border-color: #2e7d32;
+  background: #f1f8e9;
+}
+
+.file-upload-wrap input[type="file"],
+.entity-card input[type="file"] {
+  font-size: 0.9rem;
+}
+
+.entity-card .file-name {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.entity-card .file-error {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #c62828;
+}
+
+.form-actions {
+  margin-top: 16px;
+  padding-top: 24px;
+  border-top: 1px solid #eee;
+}
+
+.form-actions .btn-primary {
+  min-width: 140px;
+}
+
+.error-message {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #c62828;
+}
+
+/* Results page */
+.results-page .page {
+  max-width: 900px;
+}
+
+.results-table-wrap {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.results-table th,
+.results-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.results-table th {
+  font-weight: 600;
+  color: #444;
+  width: 38%;
+  background: #f9f9f9;
+}
+
+.results-table td {
+  color: #333;
+}
+
+.results-table tr:hover td {
+  background: #fafafa;
+}
+
+.download-link {
+  display: inline-block;
+  margin-right: 12px;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  background: #3A4E99;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.download-link:hover {
+  background: #2E3E7A;
+  color: #fff;
+}
+
+.no-data {
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+}
+
+.no-data a {
+  color: #3A4E99;
+  font-weight: 500;
+}
+
+.list-item {
+  margin-bottom: 6px;
+}
+
+.list-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Signature */
+.signature-block {
+  display: block;
+  width: 100%;
+}
+
+.signature-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 12px;
+}
+
+#signature-canvas {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: 180px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.signature-placeholder {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  pointer-events: none;
+  color: #999;
+  font-size: 0.95rem;
+}
+
+.btn-remove-signature {
+  display: block;
+  margin-top: 12px;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.signature-image {
+  max-width: 320px;
+  height: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+/* "Documents attached to the company's case" toggle in the detail view. */
+.docs-attached-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #f4f6fb;
+  border: 1px solid #d9deea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.docs-attached-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.docs-attached-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+/* Advanced EDD: "not required" opt-out checkbox above a document question. */
+.opt-out {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: #333;
+  background: #f4f6fb;
+  border: 1px solid #d9deea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.opt-out input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex: none;
+  cursor: pointer;
+}
+
+.field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.field-block textarea,
+#padron-why {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.question-hint ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+/* Files accumulated in a multi-file drop-zone, each removable. */
+.file-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+}
+
+.file-list li + li {
+  margin-top: 6px;
+}
+
+.file-list-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-list-remove {
+  flex: none;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: #b23;
+  background: transparent;
+  border: 1px solid #e6b8b8;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Admin: Advanced EDD photo thumbnails. */
+.edd-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.edd-thumb img {
+  display: block;
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+/* Shown when the admin tab outlived a deploy. */
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #fff6db;
+  border: 1px solid #f0d68a;
+  border-radius: 8px;
+}
+
+/* Deep-search box + hint in the admin list. */
+.admin-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.admin-search:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.admin-hint {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #556;
+}
+
+/* Company name + copy icon in the list. */
+.company-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.company-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  color: #888;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  color: #3A4E99;
+  background: #eef0f4;
+}
+
+.copy-btn.copied {
+  color: #2e7d32;
+}
+
+/* "Docs attached" toggle in the list — clickable directly from the row. */
+.docs-cell {
+  text-align: center;
+}
+
+.docs-check {
+  display: inline-flex;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.docs-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* File size + duplicate marker shown next to a download link in the admin. */
+.file-meta {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.file-dup {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b23;
+  background: #fdecec;
+  border-radius: 999px;
+}
+
+/* Full-width heading row inside the admin detail table (e.g. "UBO #1: NAME"). */
+.results-table tr.detail-subhead td {
+  background: #eef0f4;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.ubo-result-block {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.ubo-result-block:last-child {
+  border-bottom: 0;
+}
+
+.conditional-field {
+  margin-top: 8px;
+}
+
+/* UBO subheadings and radio alignment (High Risk Q6) */
+.ubo-subheading {
+  margin: 16px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.entity-card-ubo-high .ubo-subheading:first-of-type {
+  margin-top: 0;
+}
+
+.entity-card-ubo-high .options-radio,
+.entity-card-ubo-high .options-checkbox {
+  margin-top: 4px;
+}
+
+.entity-card-ubo-high .options-radio label,
+.entity-card-ubo-high .options-checkbox label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding-left: 0;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+/* Safari: fixed size so radio/checkbox don't shift */
+.entity-card-ubo-high .options-radio input[type="radio"],
+.entity-card-ubo-high .options-checkbox input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  accent-color: #3A4E99;
+}
+
+.entity-card-ubo-high .option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Logo ---- */
+.logo {
+  display: block;
+  height: 34px;
+  width: auto;
+  margin-bottom: 20px;
+}
+
+/* ---- Header row + language toggle ---- */
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lang-toggle button {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-toggle button + button {
+  border-left: 1px solid #e5e5e5;
+}
+
+.lang-toggle button.active {
+  background: #3A4E99;
+  color: #fff;
+}
+
+/* ---- Top-level text/email inputs (Q1 legal rep, Q2 email) ---- */
+.q-input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.q-input:focus {
+  outline: none;
+  border-color: #3A4E99;
+  box-shadow: 0 0 0 3px rgba(58, 78, 153, 0.15);
+}
+
+/* ---- Success screen ---- */
+.success-screen {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.success-check {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.success-message {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+/* ---- Admin ---- */
+.admin-page .page,
+.admin-page {
+  /* Use most of the screen so the whole submissions table — including the
+     "Docs attached" checkbox column — fits without horizontal scrolling. */
+  max-width: min(1600px, 96vw);
+}
+
+/* Compact the list table and give each column a sensible share of the width so
+   the whole thing — including the "Docs attached" checkbox — fits on screen
+   without horizontal scrolling, and rows stay short. */
+.admin-table {
+  table-layout: fixed;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+.admin-table th:nth-child(1), .admin-table td:nth-child(1) { width: 48px; }              /* ID */
+.admin-table th:nth-child(2), .admin-table td:nth-child(2) { width: 172px; white-space: nowrap; } /* Date */
+.admin-table th:nth-child(3), .admin-table td:nth-child(3) { width: 100px; }             /* Type */
+/* Company (4), Legal representative (5) and Email (6) share the rest. */
+.admin-table td:nth-child(6) { overflow-wrap: anywhere; }                                 /* Email can break long addresses */
+.admin-table th:nth-child(7), .admin-table td:nth-child(7) { width: 104px; }             /* Docs attached */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 360px;
+}
+
+.login-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+}
+
+.login-label input {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.login-label input:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #555;
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #3A4E99;
+  color: #fff;
+  border-color: #3A4E99;
+}
+
+.admin-table .list-row {
+  cursor: pointer;
+}
+
+.admin-table .list-row:hover td {
+  background: #eef0fa;
+}
+
+.detail-meta {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.muted {
+  color: #999;
+}
+
+.answer-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.admin-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #666;
+}
+
+/* Standalone drop-zones (outside entity cards) stack their generic label above
+   the file input, same as the uploads inside UBO cards. */
+.file-upload-wrap label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+
+/* Center the native file control itself so "Choose File / no file selected"
+   sits in the middle of the drop-zone rather than shrinking to the left. */
+.file-upload-wrap input[type="file"] {
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Live word counter under the UBO expertise / responsibilities fields. */
+.word-count {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.word-count-bad {
+  color: #d64545;
+  font-weight: 600;
+}
+
+/* Small pill next to a question title, e.g. "Optional". */
+.q-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #556;
+  background: #eef0f4;
+  border-radius: 999px;
+  vertical-align: 3px;
+  white-space: nowrap;
+}
+
+/* "Specify" fields outside entity cards: label above a full-width input,
+   matching how the same field looks inside the High Risk UBO cards. */
+.conditional-field label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Inline help link inside a question hint (e.g. the SAT instructions link). */
+.external-link {
+  color: #3A4E99;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.external-link:hover {
+  text-decoration: none;
+}
+
+/* ---- Basic EDD ---- */
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+.money-input .q-input { flex: 1; min-width: 0; }
+.money-prefix,
+.money-suffix { color: #555; font-size: 0.95rem; }
+
+.supplier-rows { display: flex; flex-direction: column; gap: 10px; }
+.supplier-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 3fr) minmax(0, 2fr) 32px;
+  gap: 8px;
+  align-items: center;
+}
+.supplier-num { color: #555; font-weight: 600; }
+.supplier-remove {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #c62828;
+  background: transparent;
+  border: 1px solid #ef9a9a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.supplier-remove:hover { background: #ffebee; }
+.supplier-remove[hidden] { visibility: hidden; display: block; }
+#suppliers + .add-entity-actions { margin-top: 12px; }
+#suppliers + .add-entity-actions [hidden] { display: none; }
+@media (max-width: 560px) {
+  .supplier-row { grid-template-columns: 24px minmax(0, 1fr) 32px; }
+  .supplier-row select { grid-column: 2; }
+  .supplier-row .supplier-remove { grid-column: 3; grid-row: 1; }
+}
+
+.country-picker { display: flex; flex-direction: column; gap: 8px; }
+.country-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.country-chips:empty { display: none; }
+.country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  font-size: 0.85rem;
+  color: #1f2d5c;
+  background: #e8ecf7;
+  border-radius: 14px;
+}
+.country-chip button {
+  border: 0;
+  background: none;
+  color: #3A4E99;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.country-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.conditional-field .country-list label,
+.conditional-field .month-grid label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.country-list label[hidden] { display: none; }
+.country-list input,
+.month-grid input { width: 18px; height: 18px; flex: none; accent-color: #3A4E99; }
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 2px 12px;
+}
+
+#channels .conditional-field { margin: -2px 0 4px 30px; }
+#ubo-list + .add-entity-actions { margin-top: 12px; }
+.btn-remove-card[hidden] { display: none; }
+
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <img class="logo" src="data:image/png;base64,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" alt="Plata Negocios">
+      <div class="header-top">
+        <h1 data-i18n="app.title.edd">Additional questions</h1>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" data-lang="es">ES</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Basic + Advanced EDD in one form: Basic questions 3–11, then the Advanced
+         document questions renumbered 12–15 (data-qnum), then the declarations. -->
+    <form id="survey-form" class="survey-form" data-survey-type="full_edd" novalidate>
+      <!-- Q1: Legal representative -->
+      <section class="question-block" data-question="legalRep">
+        <h2 class="question-title required" data-i18n="legalRep.title">1. Full Name of Legal Representative</h2>
+        <input type="text" class="q-input" name="legalRepName" id="legalRepName" data-i18n-ph="legalRep.ph" placeholder="Enter full name">
+      </section>
+
+      <!-- Q2: Company name -->
+      <section class="question-block" data-question="companyName">
+        <h2 class="question-title required" data-i18n="companyName.title">2. Company name</h2>
+        <input type="text" class="q-input" name="companyName" id="companyName" data-i18n-ph="companyName.ph" placeholder="Enter the company name">
+      </section>
+
+      <!-- Q3: Share of the business run in cash -->
+      <section class="question-block" data-question="cashShare">
+        <h2 class="question-title required" data-i18n="bedd.cash.title">3. What percentage of your business do you run in cash?</h2>
+        <p class="question-hint" data-i18n="hint.selectOne">Select one option.</p>
+        <div class="options options-radio">
+          <label><input type="radio" name="cashShare" value="0% - 20%"><span class="option-label">0% – 20%</span></label>
+          <label><input type="radio" name="cashShare" value="21% - 40%"><span class="option-label">21% – 40%</span></label>
+          <label><input type="radio" name="cashShare" value="41% - 60%"><span class="option-label">41% – 60%</span></label>
+          <label><input type="radio" name="cashShare" value="More than 60%"><span class="option-label" data-i18n="bedd.cash.opt4">More than 60%</span></label>
+        </div>
+      </section>
+
+      <!-- Q4: Average ticket -->
+      <section class="question-block" data-question="averageTicket">
+        <h2 class="question-title required" data-i18n="bedd.ticket.title">4. What is the average ticket value of the goods or services the company sells?</h2>
+        <p class="question-hint" data-i18n="bedd.ticket.hint">Amount in Mexican pesos (MXN), numbers only.</p>
+        <div class="money-input">
+          <span class="money-prefix">$</span>
+          <input type="text" class="q-input" id="averageTicket" inputmode="decimal" autocomplete="off" placeholder="0.00">
+          <span class="money-suffix">MXN</span>
+        </div>
+      </section>
+
+      <!-- Q5: Sales channels -->
+      <section class="question-block" data-question="channels">
+        <h2 class="question-title required" data-i18n="bedd.channels.title">5. How do most of your customers find you?</h2>
+        <p class="question-hint" data-i18n="bedd.channels.hint">Select all that apply and specify each channel.</p>
+        <div class="options options-checkbox" id="channels">
+          <label><input type="checkbox" name="channel" value="In-store"><span class="option-label" data-i18n="bedd.channels.store">In-store</span></label>
+          <div class="conditional-field" data-detail-for="In-store" hidden><input type="text" class="q-input" data-i18n-ph="bedd.channels.store.ph" placeholder="Store address"></div>
+          <label><input type="checkbox" name="channel" value="Online"><span class="option-label" data-i18n="bedd.channels.online">Online</span></label>
+          <div class="conditional-field" data-detail-for="Online" hidden><input type="text" class="q-input" data-i18n-ph="bedd.channels.online.ph" placeholder="Website, social media, marketplace…"></div>
+          <label><input type="checkbox" name="channel" value="Distributors or resellers"><span class="option-label" data-i18n="bedd.channels.resellers">Through distributors or resellers</span></label>
+          <div class="conditional-field" data-detail-for="Distributors or resellers" hidden><input type="text" class="q-input" data-i18n-ph="bedd.channels.resellers.ph" placeholder="Names of the main distributors or resellers"></div>
+          <label><input type="checkbox" name="channel" value="Other"><span class="option-label" data-i18n="opt.other">Other</span></label>
+          <div class="conditional-field" data-detail-for="Other" hidden><input type="text" class="q-input" data-i18n-ph="bedd.channels.other.ph" placeholder="Describe the channel"></div>
+        </div>
+      </section>
+
+      <!-- Q6: Customer types -->
+      <section class="question-block" data-question="customers">
+        <h2 class="question-title required" data-i18n="bedd.customers.title">6. Who are your customers?</h2>
+        <p class="question-hint" data-i18n="hint.selectMany">You may select more than one option.</p>
+        <div class="options options-checkbox">
+          <label><input type="checkbox" name="customer" value="Large businesses"><span class="option-label" data-i18n="bedd.customers.large">Large businesses</span></label>
+          <label><input type="checkbox" name="customer" value="Small and medium-sized businesses"><span class="option-label" data-i18n="bedd.customers.sme">Small and medium-sized businesses</span></label>
+          <label><input type="checkbox" name="customer" value="Individuals"><span class="option-label" data-i18n="bedd.customers.individuals">Individuals</span></label>
+          <label><input type="checkbox" name="customer" value="Government organizations"><span class="option-label" data-i18n="bedd.customers.gov">Government organizations</span></label>
+          <label><input type="checkbox" name="customer" value="Other" id="customer-other"><span class="option-label" data-i18n="opt.other">Other</span></label>
+        </div>
+        <div class="conditional-field" id="customer-other-wrap" hidden>
+          <input type="text" class="q-input" id="customer-other-text" data-i18n-ph="bedd.customers.other.ph" placeholder="Describe your customers">
+        </div>
+      </section>
+
+      <!-- Q7: Top 3 suppliers and their location -->
+      <section class="question-block" data-question="suppliers">
+        <h2 class="question-title required" data-i18n="bedd.suppliers.title">7. Who are your 3 main suppliers and where are they located?</h2>
+        <p class="question-hint" data-i18n="bedd.suppliers.hint">If you have fewer than 3 suppliers, remove the extra rows.</p>
+        <div class="supplier-rows" id="suppliers"></div>
+        <div class="add-entity-actions">
+          <button type="button" class="btn btn-secondary" id="add-supplier" data-i18n="bedd.suppliers.add" hidden>Add supplier</button>
+        </div>
+      </section>
+
+      <!-- Q8: International wire transfers -->
+      <section class="question-block" data-question="wireTransfers">
+        <h2 class="question-title required" data-i18n="bedd.wires.title">8. Do you receive or send wire transfers to or from other countries?</h2>
+        <p class="question-hint" data-i18n="hint.selectOne">Select one option.</p>
+        <div class="options options-radio">
+          <label><input type="radio" name="wires" value="Yes, receive and send"><span class="option-label" data-i18n="bedd.wires.both">Yes, I receive wire transfers from and send them to other countries.</span></label>
+          <label><input type="radio" name="wires" value="Yes, send only"><span class="option-label" data-i18n="bedd.wires.send">Yes, but I only send wire transfers to other countries.</span></label>
+          <label><input type="radio" name="wires" value="Yes, receive only"><span class="option-label" data-i18n="bedd.wires.receive">Yes, but I only receive wire transfers from other countries.</span></label>
+          <label><input type="radio" name="wires" value="No"><span class="option-label" data-i18n="bedd.wires.no">No, I do not receive or send wire transfers to or from other countries.</span></label>
+        </div>
+        <div class="conditional-field" id="wire-countries-wrap" hidden>
+          <p class="ubo-subheading" data-i18n="bedd.wires.countries">Select the countries</p>
+          <div class="country-picker" id="wire-countries" data-exclude="MX"></div>
+        </div>
+      </section>
+
+      <!-- Q9: Operations outside Mexico -->
+      <section class="question-block" data-question="operatesAbroad">
+        <h2 class="question-title required" data-i18n="bedd.abroad.title">9. Do you operate in countries outside Mexico?</h2>
+        <div class="options options-radio">
+          <label><input type="radio" name="abroad" value="Yes"><span class="option-label" data-i18n="opt.yes">Yes</span></label>
+          <label><input type="radio" name="abroad" value="No"><span class="option-label" data-i18n="opt.no">No</span></label>
+        </div>
+        <div class="conditional-field" id="abroad-countries-wrap" hidden>
+          <p class="ubo-subheading" data-i18n="bedd.abroad.countries">Select the countries where you operate</p>
+          <div class="country-picker" id="abroad-countries" data-exclude="MX"></div>
+        </div>
+      </section>
+
+      <!-- Q10: Seasonality -->
+      <section class="question-block" data-question="seasonality">
+        <h2 class="question-title required" data-i18n="bedd.season.title">10. Do your incoming or outgoing payments increase or decrease seasonally? When?</h2>
+        <p class="question-hint" data-i18n="bedd.season.hint">For example, a hotel usually receives more money during the summer.</p>
+        <div class="options options-radio">
+          <label><input type="radio" name="seasonal" value="Yes"><span class="option-label" data-i18n="opt.yes">Yes</span></label>
+          <label><input type="radio" name="seasonal" value="No"><span class="option-label" data-i18n="opt.no">No</span></label>
+        </div>
+        <div class="conditional-field" id="months-wrap" hidden>
+          <p class="ubo-subheading" data-i18n="bedd.season.months">Select the months</p>
+          <div class="month-grid" id="months"></div>
+        </div>
+      </section>
+
+      <!-- Q11: UBOs — experience and actual functions, once per UBO -->
+      <section class="question-block" data-question="ubos">
+        <h2 class="question-title required" data-i18n="bedd.ubo.title">11. Ultimate beneficial owners (UBOs)</h2>
+        <p class="question-hint" data-i18n="bedd.ubo.hint">Answer the questions below once for each UBO (people who own 25% or more of the company or control it).</p>
+        <div id="ubo-list" class="entity-list ubo-list"></div>
+        <div class="add-entity-actions">
+          <button type="button" class="btn btn-secondary" id="add-ubo" data-i18n="bedd.ubo.add">Add another UBO</button>
+        </div>
+      </section>
+
+      <!-- Q12: Licenses, registrations or authorizations -->
+      <section class="question-block" data-question="licenses">
+        <h2 class="question-title required" data-i18n="edd.licenses.title" data-qnum="12">12. Which licenses, registrations or authorizations are required to carry out your economic activity?</h2>
+        <p class="question-hint" data-i18n="edd.licenses.hint">List them and attach a copy of each one.</p>
+        <label class="opt-out"><input type="checkbox" id="licenses-none"> <span data-i18n="edd.licenses.none">The company does not require a governmental authorization, license or registration to perform its economic activity.</span></label>
+        <div id="licenses-details">
+          <label class="field-block"><span data-i18n="edd.licenses.label">Licenses, registrations or authorizations</span>
+            <textarea id="licenses-text" rows="3" data-i18n-ph="edd.licenses.ph" placeholder="For example: COFEPRIS sanitary license…"></textarea>
+          </label>
+          <div class="file-upload-wrap multi-upload" id="licenses-wrap">
+            <label><span data-i18n="field.docsMax">Documents, max 10 MB each</span> <input type="file" accept="*" multiple></label>
+            <ul class="file-list" data-file-list></ul>
+            <div class="file-error" data-file-error></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Q13: Padrón de Actividades Vulnerables -->
+      <section class="question-block" data-question="padron">
+        <h2 class="question-title required" data-i18n="edd.padron.title" data-qnum="13">13. Registration in SAT's Padrón de Actividades Vulnerables</h2>
+        <p class="question-hint" data-i18n="edd.padron.hint">Attach the acknowledgment of your company's registration.</p>
+        <label class="opt-out"><input type="checkbox" id="padron-none"> <span data-i18n="edd.padron.none">The company does not require registration in SAT's Padrón de Actividades Vulnerables.</span></label>
+        <div class="file-upload-wrap multi-upload" id="padron-wrap">
+          <label><span data-i18n="field.docsMax">Documents, max 10 MB each</span> <input type="file" accept="*" multiple></label>
+          <ul class="file-list" data-file-list></ul>
+          <div class="file-error" data-file-error></div>
+        </div>
+        <div class="conditional-field" id="padron-why-wrap" hidden>
+          <label><span data-i18n="edd.padron.why">Please explain why the company does not require this registration</span>
+            <textarea id="padron-why" rows="3"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <!-- Q13.1: Vulnerable Activity notices (only when registered in the Padrón) -->
+      <section class="question-block question-conditional" data-question="vaNotices" id="block-notices">
+        <h2 class="question-title required" data-i18n="edd.notices.title" data-qnum="13.1">13.1. Vulnerable Activity notices filed with SAT in the last 3 months</h2>
+        <p class="question-hint" data-i18n="edd.notices.hint">Attach the receipts of the notices filed in the last 3 months.</p>
+        <div class="file-upload-wrap multi-upload" id="notices-wrap">
+          <label><span data-i18n="field.docsMax">Documents, max 10 MB each</span> <input type="file" accept="*" multiple></label>
+          <ul class="file-list" data-file-list></ul>
+          <div class="file-error" data-file-error></div>
+        </div>
+      </section>
+
+      <!-- Q14: Latest annual tax return -->
+      <section class="question-block" data-question="taxReturn">
+        <h2 class="question-title required" data-i18n="edd.tax.title" data-qnum="14">14. Latest annual tax return</h2>
+        <p class="question-hint" id="tax-hint" data-i18n="edd.tax.hint">Attach the company's latest annual tax return.</p>
+        <label class="opt-out"><input type="checkbox" id="tax-not-filed"> <span data-i18n="edd.tax.notFiled">The company has not filed its first annual tax return yet (it was recently incorporated).</span></label>
+        <p class="question-hint" id="tax-sub-hint" data-i18n="edd.tax.subHint" hidden>Attach the monthly income tax (ISR) and VAT (IVA) returns filed since incorporation, with their SAT receipts.</p>
+        <div class="file-upload-wrap multi-upload" id="tax-wrap">
+          <label><span data-i18n="field.docsMax">Documents, max 10 MB each</span> <input type="file" accept="*" multiple></label>
+          <ul class="file-list" data-file-list></ul>
+          <div class="file-error" data-file-error></div>
+        </div>
+      </section>
+
+      <!-- Q15: Photos of the operation -->
+      <section class="question-block" data-question="photos">
+        <h2 class="question-title required" data-i18n="edd.photos.title" data-qnum="15">15. Photos of the company's operation (at least 3)</h2>
+        <div class="question-hint" data-i18n-html="edd.photos.hint">Upload at least 3 photos showing where and how the business operates.</div>
+        <div class="file-upload-wrap multi-upload" id="photos-wrap" data-images="1">
+          <label><span data-i18n="field.photosMax">Photos (compressed automatically)</span> <input type="file" accept="image/*" multiple></label>
+          <ul class="file-list" data-file-list></ul>
+          <div class="file-error" data-file-error></div>
+        </div>
+      </section>
+
+      <!-- Q16: Declaration under oath -->
+      <section class="question-block" data-question="oath">
+        <h2 class="question-title required" data-i18n="bedd.oath.title" data-qnum="16">16. I declare under oath that the information in this form is true and accurate.</h2>
+        <div class="options options-radio">
+          <label><input type="radio" name="oath" value="Yes"><span class="option-label" data-i18n="opt.yes">Yes</span></label>
+          <label><input type="radio" name="oath" value="No"><span class="option-label" data-i18n="opt.no">No</span></label>
+        </div>
+      </section>
+
+      <!-- Q17: PEP declaration -->
+      <section class="question-block" data-question="pep">
+        <h2 class="question-title required" data-i18n="bedd.pep.title" data-qnum="17">17. I declare that I am not a politically exposed person (PEP).</h2>
+        <div class="options options-radio">
+          <label><input type="radio" name="pep" value="Yes"><span class="option-label" data-i18n="opt.yes">Yes</span></label>
+          <label><input type="radio" name="pep" value="No"><span class="option-label" data-i18n="opt.no">No</span></label>
+        </div>
+      </section>
+
+      <!-- Signature -->
+      <section class="question-block" data-question="signature">
+        <h2 class="question-title required" data-i18n="sig.title">Add your signature</h2>
+        <div class="signature-block">
+          <div class="signature-wrap">
+            <canvas id="signature-canvas" width="400" height="180" aria-label="Sign here"></canvas>
+            <p class="signature-placeholder" id="signature-placeholder" data-i18n="sig.placeholder">Sign here</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-remove-signature" id="remove-signature-btn" data-i18n="sig.remove">Remove signature</button>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" data-i18n="btn.submit">Submit</button>
+      </div>
+    </form>
+  </div>
+  <!--LANG-->
+<script>
+(function () {
+  // Spanish (Mexico) is the default. English is the toggle alternative.
+  // Stable keys are referenced from HTML via data-i18n / data-i18n-html / data-i18n-ph,
+  // and from the survey JS when building dynamic cards. Radio/checkbox `value`
+  // attributes stay canonical (English) — only visible labels are translated.
+  var DICT = {
+    es: {
+      // App / shared
+      'app.title.medium': 'Preguntas adicionales',
+      'app.title.high': 'Preguntas adicionales',
+      'btn.submit': 'Enviar',
+      'btn.saving': 'Enviando…',
+      'btn.remove': 'Eliminar',
+      'opt.yes': 'Sí',
+      'opt.no': 'No',
+      'hint.selectOne': 'Seleccione una opción.',
+      'hint.selectMany': 'Puede seleccionar varias opciones.',
+
+      // Q1 — Legal representative
+      'legalRep.title': '1. Nombre completo del representante legal',
+      'legalRep.ph': 'Escriba el nombre completo',
+      // Q2 — Company name
+      'companyName.title': '2. Razón social',
+      'companyName.ph': 'Escriba la razón social',
+      // Q3 — Email
+      'email.title': '3. Correo electrónico',
+      'email.ph': 'nombre@ejemplo.com',
+
+      // Q4 — Activities (internal q1)
+      'q1.title': '4. ¿La empresa realiza actualmente alguna de las siguientes actividades?',
+      'q1.opt.1': 'Juegos de azar, concursos o sorteos',
+      'q1.opt.2': 'Prestación de servicios de construcción o desarrollo de bienes inmuebles, o intermediación en la transmisión de propiedad o constitución de derechos sobre dichos bienes',
+      'q1.opt.3': 'Emisión o comercialización de cheques de viajero',
+      'q1.opt.4': 'Subasta o comercialización habitual/profesional de obras de arte',
+      'q1.opt.5': 'Servicios de blindaje',
+      'q1.opt.6': 'Servicios profesionales independientes en los que actúa por cuenta de un cliente para realizar cualquiera de lo siguiente: (a) comprar/vender bienes inmuebles, (b) administrar dinero, activos o cuentas bancarias/de inversión del cliente, o (c) constituir, operar o reestructurar sociedades, fideicomisos u otras personas jurídicas (incluida la compra/venta de empresas)',
+      'q1.opt.7': 'Recepción de donativos',
+      'q1.opt.8': 'Constitución de derechos personales de uso o goce de bienes inmuebles',
+      'q1.opt.9': 'Emisión o comercialización de tarjetas de crédito, tarjetas de servicios, tarjetas prepagadas o cualquier otro instrumento que constituya un almacenamiento de valor monetario',
+      'q1.opt.10': 'Otorgamiento de préstamos o créditos, u operaciones de garantía',
+      'q1.opt.11': 'Comercialización o intermediación habitual o profesional de metales preciosos, piedras preciosas, joyería o relojes',
+      'q1.opt.12': 'Comercialización o distribución de vehículos, nuevos o usados',
+      'q1.opt.13': 'Servicios de traslado o custodia de dinero o valores',
+      'q1.opt.14': 'Servicios de fe pública (notarios o corredores públicos)',
+      'q1.opt.15': 'Prestación de servicios de comercio exterior como agente o apoderado aduanal',
+      'q1.opt.16': 'Intercambio de activos virtuales o criptomonedas',
+      'q1.opt.17': 'Ninguna de las anteriores',
+
+      // Q4.1 — How long (internal q1_1)
+      'q1_1.title': '4.1. ¿Cuánto tiempo lleva la empresa realizando esta actividad?',
+      'q1_1.opt.1': '0 – 5 años',
+      'q1_1.opt.2': '5 – 10 años',
+      'q1_1.opt.3': 'Más de 10 años',
+
+      // Q5 — Jurisdictions (internal q2)
+      'q2.title': '5. ¿La empresa opera o tiene relaciones directas con alguna de las siguientes jurisdicciones?',
+      'q2.viewlist': 'Ver lista completa',
+
+      // Q5.1 — Which jurisdictions (internal q2_1, shown only when Q5 = Yes)
+      'q2_1.title': '5.1. Indique todas las jurisdicciones en las que la empresa opera o con las que tiene relaciones directas.',
+      'q2_1.hint': 'Escriba un país por línea o sepárelos con comas.',
+      'q2_1.ph': 'Por ejemplo: Panamá, Hong Kong, Emiratos Árabes Unidos',
+
+      // Q6 — Providers (internal q3)
+      'q3.title': '6. ¿Quiénes son sus 3 principales proveedores por volumen?',
+      'q3.hint': 'En el caso de una persona física, proporcione su nombre completo, RFC y CURP.<br>En el caso de empresas, proporcione su razón social y RFC. Agregue al menos un proveedor.',
+
+      // Q7 — Client segment (internal q4)
+      'q4.title': '7. ¿Qué segmento representa a los clientes que tiene?',
+      'q4.opt.1': 'Mi clientela está formada por el consumidor general y no por personas físicas o morales específicas o identificables (por ejemplo, el negocio es un restaurante que atiende a una multitud de personas o una ferretería con múltiples clientes individuales).',
+      'q4.opt.2': 'Mis principales clientes son personas físicas o empresas específicas e identificables (un negocio que opera principalmente bajo contratos u órdenes recurrentes con un número reducido de clientes conocidos, de modo que puede identificar a sus principales clientes por nombre/razón social y RFC, y esos clientes representan una parte significativa de sus ventas. Por ejemplo, una empresa de logística o transporte que opera rutas principalmente para embarcadores específicos bajo órdenes de servicio recurrentes).',
+      'q4.opt.3': 'Todas las anteriores, con clientes identificables y el público en general como consumidores.',
+
+      // Q7.1 — Main clients (internal q4_1)
+      'q4_1.title': '7.1. ¿Quiénes son sus 3 principales clientes por volumen?',
+      'q4_1.hint': 'En el caso de una persona física, proporcione su nombre completo, RFC y CURP.<br>En el caso de empresas, proporcione su razón social y RFC. Agregue al menos un cliente.',
+
+      // Q8 — Business model (internal q5)
+      'q5.title': '8. Explique su modelo de negocio.',
+      'q5.ph': 'Escriba su respuesta...',
+
+      // Q8.1 — Directors (high, internal q5_1)
+      'q5_1.title': '8.1. Otros administradores o directores',
+      'q5_1.hint': 'Proporcione el nombre completo, la fecha de nacimiento y el país de residencia de su director general o, en su caso, de al menos 2 miembros de su consejo de administración. Proporcione la identificación oficial de las personas mencionadas. Agregue al menos 1 director general y al menos 2 miembros del consejo.',
+
+      // Q8.2 — Shareholders (high, internal q5_2)
+      'q5_2.title': '8.2. Información de los accionistas',
+      'q5_2.hint': 'De todos los accionistas de la empresa con acciones que representen directa o indirectamente el 10 % o más de su capital social, proporcione: nombre completo, CURP o número de identificación fiscal cuando no haya CURP, y RFC cuando esté disponible o, en su caso, número de identificación fiscal. Agregue al menos un accionista.',
+
+      // Q9 — UBO (internal q6)
+      'q6.medium.title': '9. Proporcione la información de todos los beneficiarios finales (UBO) de la empresa que tengan, de forma directa o indirecta, una participación del 25% o más del capital social.',
+      'q6.medium.hint': 'Debe agregar a todos y cada uno de los UBO con una participación del 25% o más. Por cada UBO cargue dos documentos: el comprobante de domicilio y la Constancia de Situación Fiscal (CSF). Cada archivo puede pesar hasta 10 MB.',
+      'q6.high.title': '9. Proporcione la información de los beneficiarios finales (UBO).',
+      'q6.high.hint': 'Agregue al menos un UBO. Puede cargar cualquier documento de hasta 10 MB.',
+      'q6.amount.title': 'Monto aproximado aportado por el UBO para iniciar el negocio',
+      'q6.amount.opt.1': 'Menos de $50,000.00 MXN (especificar).',
+      'q6.amount.opt.2': 'Entre $50,001.00 y $100,000.00 MXN.',
+      'q6.amount.opt.3': 'Entre $100,001.00 y $150,000.00 MXN.',
+      'q6.amount.opt.4': 'Más de $150,000.00 (especificar)',
+      'q6.amount.specify.ph': 'Texto o monto',
+      'q6.howlong.title': '¿Cuánto tiempo lleva el UBO aportando a la empresa?',
+      'q6.howlong.opt.1': 'Entre 1 mes y menos de un año.',
+      'q6.howlong.opt.2': 'Entre 1 y 2 años.',
+      'q6.howlong.opt.3': 'Entre 2 y 5 años.',
+      'q6.howlong.opt.4': 'Más de 5 años (especificar)',
+      'q6.howlong.specify': 'Especificar (p. ej. número de años)',
+      'q6.source.title': '¿Cuál es el origen del patrimonio del UBO para proporcionar a la empresa fondos de crecimiento o inversión?',
+      'q6.source.opt.1': 'Salario/bonos (empleo)',
+      'q6.source.opt.2': 'Utilidades/dividendos de otra empresa',
+      'q6.source.opt.3': 'Venta de un negocio / acciones',
+      'q6.source.opt.4': 'Venta de bienes inmuebles u otro activo',
+      'q6.source.opt.5': 'Herencia',
+      'q6.source.opt.6': 'Rendimientos de inversión (valores/fondos/cripto/otros)',
+      'q6.source.opt.7': 'Préstamo (bancario o de un tercero)',
+      'q6.source.opt.8': 'Otro (especificar)',
+      'q6.sourceProof.title': 'Comprobante del origen del patrimonio',
+      'q6.proofAddress.title': 'Agregar comprobante de domicilio del UBO',
+      'q6.declaration.text': 'Declaro que la información proporcionada es verdadera, exacta y completa a mi leal saber y entender, y que los fondos/recursos descritos son de origen lícito.',
+      'q6.specify': 'Especificar',
+
+      // Q10 / Q11 — Declarations (internal q7 / q8)
+      'q7.title': '10. Declaro bajo protesta de decir verdad que la información de este formulario es verdadera y exacta, y que no he omitido ninguna información relevante que pudiera afectar este proceso.',
+      'q8.title': '11. Declaro que no soy una persona políticamente expuesta (PEP), ni lo son los UBO, accionistas u otros representantes legales de la empresa, ni tenemos vínculos con funcionarios públicos o autoridades que pudieran interferir con la transparencia requerida para esta relación.',
+
+      // Entity / field labels
+      'btn.addIndividual': 'Agregar persona física',
+      'btn.addCompany': 'Agregar persona moral',
+      'btn.addDirector': 'Agregar director general',
+      'btn.addBoard': 'Agregar miembro del consejo',
+      'btn.addShareholder': 'Agregar accionista',
+      'btn.addUbo': 'Agregar información del UBO',
+      'entity.individual': 'Persona física',
+      'entity.company': 'Persona moral',
+      'entity.generalDirector': 'Director general',
+      'entity.boardMember': 'Miembro del consejo',
+      'entity.shareholder': 'Accionista',
+      'entity.ubo': 'UBO',
+      'field.fullName': 'Nombre completo',
+      'field.rfc': 'RFC',
+      'field.curp': 'CURP',
+      'field.fullLegalName': 'Razón social',
+      'field.dob': 'Fecha de nacimiento',
+      'field.country': 'País de residencia',
+      'field.officialIdTitle': 'Cargar identificación oficial',
+      'field.officialId': 'Identificación oficial (documento, máx. 10 MB)',
+      'field.curpIf': 'CURP (si está disponible)',
+      'field.rfcIf': 'RFC (si está disponible)',
+      'field.taxNumber': 'Número de identificación fiscal (si no hay CURP/RFC) (opcional)',
+      'field.ownershipPct': 'Porcentaje de participación',
+      'field.uboName': 'Nombre completo del UBO',
+      'field.uboProof': 'Comprobante de domicilio del UBO (documento, máx. 10 MB)',
+      'field.uboCsf': 'Constancia de Situación Fiscal (CSF) del UBO (documento, máx. 10 MB)',
+      'field.uboPosition': 'Cargo o título dentro de la empresa (si lo hay)',
+      'field.uboExpertise': 'Describa la experiencia relevante del UBO (hasta 250 palabras): incluya información como años de experiencia, sectores/mercados, cargos ocupados, habilidades clave, educación/certificaciones, logros destacados y otra información relevante.',
+      'field.uboRole': 'Describa el rol y las principales responsabilidades del UBO dentro de la empresa (hasta 250 palabras)',
+      'field.uboDecisions': '¿Qué decisiones relacionadas con fondos/recursos aprueba o influye el UBO (uso, distribución, disposición, etc.)?',
+      'field.docMax': 'Documento, máx. 10 MB',
+
+      // Signature
+      'sig.title': 'Agregue su firma',
+      'sig.placeholder': 'Firme aquí',
+      'sig.remove': 'Borrar firma',
+
+      // File
+      'file.tooBig': 'El archivo debe ser de 10 MB o menos.',
+
+      // Validation
+      'err.legalRep': 'Pregunta 1: escriba el nombre completo del representante legal.',
+      'err.companyName': 'Pregunta 2: escriba el nombre de la empresa.',
+      'err.email': 'Pregunta 3: escriba un correo electrónico válido.',
+      'err.q1': 'Pregunta 4: seleccione al menos una opción.',
+      'err.q1_1': 'Pregunta 4.1: seleccione una opción.',
+      'err.q2': 'Pregunta 5: seleccione Sí o No.',
+      'err.q2_1': 'Pregunta 5.1: indique las jurisdicciones donde opera o tiene relaciones directas.',
+      'err.q3': 'Pregunta 6: agregue al menos un proveedor (persona física o moral).',
+      'err.q4': 'Pregunta 7: seleccione una opción.',
+      'err.q4_1': 'Pregunta 7.1: agregue al menos un cliente (persona física o moral).',
+      'err.q5': 'Pregunta 8: explique su modelo de negocio.',
+      'err.q5_1': 'Pregunta 8.1: agregue al menos 1 director general O al menos 2 miembros del consejo.',
+      'err.q5_2': 'Pregunta 8.2: agregue al menos un accionista.',
+      'err.q6': 'Pregunta 9: agregue al menos un UBO.',
+      'err.q6.uboName': 'Pregunta 9: el nombre completo del UBO es obligatorio.',
+      'err.q6.file': 'Pregunta 9: el comprobante de domicilio es obligatorio para cada UBO.',
+      'err.q6.csf': 'Pregunta 9: la Constancia de Situación Fiscal (CSF) es obligatoria para cada UBO.',
+      'err.q6.fileBig': 'Pregunta 9: uno de los archivos supera los 10 MB.',
+      'err.q6.declaration': 'Pregunta 9: la declaración Sí/No es obligatoria para cada UBO.',
+      'err.q7': 'Pregunta 10: seleccione Sí o No.',
+      'err.q8': 'Pregunta 11: seleccione Sí o No.',
+      'err.signature': 'Agregue su firma.',
+      'err.network': 'No se pudo enviar. Verifique su conexión e inténtelo de nuevo.',
+
+      // Success
+      // ===== Registered-company surveys (new_company / existing_company) =====
+      'app.title.newCompany': 'Preguntas adicionales',
+      'app.title.existingCompany': 'Preguntas adicionales',
+
+      // Q3 — differs by survey
+      'reg.padron.title': '3. Constancia de alta en el Padrón',
+      'reg.padron.hint': 'Acuse de alta en el Padrón Federal de Actividades Vulnerables, emitido por el sistema electrónico de la Secretaría de Hacienda (Portal del SAT). Cargue el acuse que recibió al completar el registro.',
+      'reg.notices.title': '3. Acuses de los avisos de Actividad Vulnerable presentados',
+      'reg.notices.hint': 'Los acuses que confirman la presentación de sus avisos de Actividad Vulnerable de los últimos 3 meses. Si en algún mes no tuvo operaciones que reportar, incluya el aviso «sin operaciones» correspondiente. Reúna todo en un solo archivo.',
+
+      // Q4 — tax compliance opinion
+      'reg.tax.title': '4. Opinión del cumplimiento de obligaciones fiscales en sentido positivo',
+      'reg.tax.hint': 'La «Opinión del cumplimiento de obligaciones fiscales» que emite el SAT, en sentido positivo. De forma independiente a su inscripción en el registro del SAT, este documento confirma que la empresa está al corriente con sus obligaciones fiscales y que opera realmente. Una opinión en sentido negativo, o con estatus «no localizado» o restringido, implica que revisaremos su solicitud con mayor detalle.',
+      'reg.tax.link': 'Cómo obtenerla en el Portal del SAT',
+
+      // Q5 — compliance program (optional)
+      'reg.compliance.title': '5. Evidencia de su programa de cumplimiento',
+      'reg.compliance.hint': 'Su manual interno de políticas PLD/FT y KYC: el documento que describe cómo la empresa previene el lavado de dinero y el financiamiento al terrorismo, cómo identifica a sus clientes, quién es el responsable de cumplimiento y cómo se conservan los registros. Si cuenta con ese manual, cárguelo.',
+
+      // Q6 — origin of funds
+      'reg.funds.title': '6. ¿Cuál es el origen de los recursos con los que opera el negocio?',
+      'reg.funds.opt.1': 'Aportaciones de capital de los socios o propietarios',
+      'reg.funds.opt.2': 'Utilidades generadas por la operación de la propia empresa',
+      'reg.funds.opt.3': 'Financiamiento bancario o línea de crédito',
+      'reg.funds.opt.4': 'Préstamo o inversión de un tercero (persona física o moral)',
+      'reg.funds.opt.5': 'Venta de activos, de un negocio o de acciones',
+      'reg.funds.opt.6': 'Otro (especifique)',
+      'reg.funds.other.ph': 'Describa el origen de los recursos',
+
+      // Q7 — UBO (first six fields of the High Risk UBO block)
+      'reg.ubo.title': '8. Proporcione la información de los beneficiarios finales (UBO)',
+      'reg.ubo.hint': 'Agregue la información de todos los propietarios reales.',
+      'reg.uboExpertise': 'Describa la experiencia relevante del UBO (entre 100 y 250 palabras): incluya información como años de experiencia, sectores/mercados, cargos ocupados, habilidades clave, educación/certificaciones, logros destacados y otra información relevante.',
+      'reg.uboRole': 'Describa el rol y las principales responsabilidades del UBO dentro de la empresa (entre 100 y 250 palabras).',
+      'reg.words.range': 'palabras (mín. 100, máx. 250)',
+
+      // Q8 — average ticket
+      'reg.ticket.title': '7. ¿Cuál es su ticket promedio por operación, en pesos mexicanos (MXN)?',
+      'reg.ticket.hint': 'Indique el monto típico de una venta u operación, en MXN.',
+      'reg.ticket.ph': 'Por ejemplo: $15,000.00 MXN',
+
+      'err.reg.doc3': 'Pregunta 3: el documento es obligatorio.',
+      'err.reg.tax': 'Pregunta 4: la opinión del cumplimiento es obligatoria.',
+      'err.reg.funds': 'Pregunta 6: seleccione el origen de los recursos.',
+      'err.reg.fundsOther': 'Pregunta 6: describa el origen de los recursos.',
+      'err.reg.ubo': 'Pregunta 8: agregue al menos un UBO.',
+      'err.reg.uboFields': 'Pregunta 8: complete todos los campos obligatorios de cada UBO.',
+      'err.reg.uboWords': 'Pregunta 8: los campos de experiencia y responsabilidades de cada UBO deben tener entre 100 y 250 palabras.',
+      'err.reg.ticket': 'Pregunta 7: indique su ticket promedio.',
+      'err.reg.oath': 'Pregunta 9: seleccione Sí o No.',
+      'err.reg.pep': 'Pregunta 10: seleccione Sí o No.',
+
+      'badge.optional': 'Opcional',
+      'reg.oath.title': '9. Declaro bajo protesta de decir verdad que la información de este formulario es verdadera y exacta, y que no he omitido ninguna información relevante que pudiera afectar este proceso.',
+      'reg.pep.title': '10. Declaro que no soy una persona políticamente expuesta (PEP), ni lo son los UBO, accionistas u otros representantes legales de la empresa, ni tenemos vínculos con funcionarios públicos o autoridades que pudieran interferir con la transparencia requerida para esta relación.',
+
+      // ===== Advanced EDD ($1,000,000 – $10,000,000) =====
+      'app.title.edd': 'Preguntas adicionales',
+      'field.docsMax': 'Documentos, máx. 10 MB cada uno',
+      'field.photosMax': 'Fotografías (se comprimen automáticamente)',
+      'btn.removeFile': 'Quitar',
+      'file.tooMany': 'Se alcanzó el número máximo de archivos para esta pregunta.',
+
+      'edd.licenses.title': '3. ¿Qué licencias, registros o autorizaciones son necesarios para realizar su actividad económica?',
+      'edd.licenses.hint': 'Indíquelos y adjunte una copia de cada uno. Si su empresa no requiere ninguna licencia, registro o autorización gubernamental, marque la casilla.',
+      'edd.licenses.none': 'La empresa no requiere autorización, licencia o registro gubernamental para realizar su actividad económica.',
+      'edd.licenses.label': 'Licencias, registros o autorizaciones',
+      'edd.licenses.ph': 'Por ejemplo: licencia sanitaria de COFEPRIS…',
+
+      'edd.padron.title': '4. Alta en el Padrón de Actividades Vulnerables del SAT',
+      'edd.padron.hint': 'Adjunte el acuse de alta de su empresa en el Padrón de Actividades Vulnerables del SAT.',
+      'edd.padron.none': 'La empresa no requiere alta en el Padrón de Actividades Vulnerables del SAT.',
+      'edd.padron.why': 'Explique por qué la empresa no requiere este registro',
+
+      'edd.notices.title': '4.1. Avisos de Actividades Vulnerables presentados ante el SAT en los últimos 3 meses',
+      'edd.notices.hint': 'Adjunte los acuses de los avisos de Actividades Vulnerables que su empresa presentó ante el SAT en los últimos 3 meses, incluidos los avisos «sin operaciones».',
+
+      'edd.tax.title': '5. Declaración anual de impuestos más reciente',
+      'edd.tax.hint': 'Adjunte la declaración anual más reciente de la empresa, con su acuse de recibo del SAT.',
+      'edd.tax.notFiled': 'La empresa aún no ha presentado su primera declaración anual (es de reciente creación).',
+      'edd.tax.subHint': 'Adjunte las declaraciones mensuales de ISR e IVA presentadas desde la constitución de la empresa, con sus acuses del SAT. Si todavía no ha presentado ninguna, adjunte sus estados financieros más recientes firmados por el representante legal y el contador.',
+
+      'edd.photos.title': '6. Fotografías de la operación de la empresa (mínimo 3)',
+      'edd.photos.hint': 'Cargue al menos 3 fotografías que muestren dónde y cómo opera el negocio, por ejemplo:<ul><li>Sus oficinas, tienda o cualquier otro lugar donde se realiza la actividad económica.</li><li>Si vende productos o mercancías: los productos, el almacén donde los guarda y/o el espacio donde los vende.</li><li>Si su actividad incluye operaciones logísticas: los medios que utiliza (vehículos de la empresa, guías de mensajería, mercancía lista para enviarse).</li><li>Espacios de manufactura como fábricas, plantas de ensamble u otras instalaciones de procesamiento.</li></ul>',
+
+      'edd.oath.title': '7. Declaro bajo protesta de decir verdad que la información de este formulario es verdadera y exacta, y que no he omitido ninguna información relevante que pudiera afectar este proceso.',
+      'edd.pep.title': '8. Declaro que no soy una persona políticamente expuesta (PEP), ni lo son los UBO, accionistas u otros representantes legales de la empresa, ni tenemos vínculos con funcionarios públicos o autoridades que pudieran interferir con la transparencia requerida para esta relación.',
+
+      'err.edd.licenses': 'Pregunta 3: indique las licencias y adjúntelas, o marque la casilla si no se requiere ninguna.',
+      'err.edd.padron': 'Pregunta 4: adjunte el acuse de alta en el Padrón, o marque la casilla si no se requiere.',
+      'err.edd.padronWhy': 'Pregunta 4: explique por qué la empresa no requiere el registro.',
+      'err.edd.notices': 'Pregunta 4.1: adjunte los acuses de los avisos de los últimos 3 meses.',
+      'err.edd.tax': 'Pregunta 5: adjunte la declaración anual más reciente, o marque la casilla si aún no la ha presentado.',
+      'err.edd.taxSub': 'Pregunta 5: adjunte las declaraciones mensuales de ISR e IVA o los estados financieros más recientes.',
+      'err.edd.photos': 'Pregunta 6: cargue al menos 3 fotografías.',
+      'err.edd.oath': 'Pregunta 7: seleccione Sí o No.',
+      'err.edd.pep': 'Pregunta 8: seleccione Sí o No.',
+      'err.edd.total': 'Los archivos adjuntos son demasiado grandes en total (máx. 35 MB). Adjunte menos archivos o archivos más pequeños.',
+      'err.edd.photoBig': 'Pregunta 6: una de las fotografías sigue pesando más de 10 MB después de comprimirla. Use una fotografía más pequeña.',
+
+      // ---- Basic EDD ($250,000 – $1,000,000) ----
+      'opt.other': 'Otro',
+      'bedd.cash.title': '3. ¿Qué porcentaje de su negocio opera en efectivo?',
+      'bedd.cash.opt4': 'Más del 60%',
+      'bedd.ticket.title': '4. ¿Cuál es el valor promedio (ticket promedio) de los bienes o servicios que vende la empresa?',
+      'bedd.ticket.hint': 'Monto en pesos mexicanos (MXN), solo números.',
+      'bedd.channels.title': '5. ¿Cómo lo encuentran la mayoría de sus clientes?',
+      'bedd.channels.hint': 'Seleccione todas las opciones que apliquen y especifique cada canal.',
+      'bedd.channels.store': 'En tienda o sucursal física',
+      'bedd.channels.store.ph': 'Dirección de la tienda o sucursal',
+      'bedd.channels.online': 'En línea',
+      'bedd.channels.online.ph': 'Sitio web, redes sociales, marketplace…',
+      'bedd.channels.resellers': 'A través de distribuidores o revendedores',
+      'bedd.channels.resellers.ph': 'Nombres de los principales distribuidores o revendedores',
+      'bedd.channels.other.ph': 'Describa el canal',
+      'bedd.customers.title': '6. ¿Quiénes son sus clientes?',
+      'bedd.customers.large': 'Grandes empresas',
+      'bedd.customers.sme': 'Pequeñas y medianas empresas',
+      'bedd.customers.individuals': 'Personas físicas',
+      'bedd.customers.gov': 'Organismos gubernamentales',
+      'bedd.customers.other.ph': 'Describa a sus clientes',
+      'bedd.suppliers.title': '7. ¿Quiénes son sus 3 principales proveedores y dónde se encuentran?',
+      'bedd.suppliers.hint': 'Si tiene menos de 3 proveedores, elimine las filas que sobren.',
+      'bedd.suppliers.add': 'Agregar proveedor',
+      'bedd.suppliers.name': 'Nombre o razón social del proveedor',
+      'bedd.suppliers.country': 'País',
+      'bedd.wires.title': '8. ¿Recibe o envía transferencias internacionales (desde o hacia otros países)?',
+      'bedd.wires.both': 'Sí, recibo transferencias desde otros países y envío transferencias a otros países.',
+      'bedd.wires.send': 'Sí, pero solo envío transferencias a otros países.',
+      'bedd.wires.receive': 'Sí, pero solo recibo transferencias desde otros países.',
+      'bedd.wires.no': 'No, no recibo ni envío transferencias desde o hacia otros países.',
+      'bedd.wires.countries': 'Seleccione los países',
+      'bedd.abroad.title': '9. ¿Opera en países fuera de México?',
+      'bedd.abroad.countries': 'Seleccione los países en los que opera',
+      'bedd.country.search': 'Buscar país…',
+      'bedd.season.title': '10. ¿Sus ingresos o pagos aumentan o disminuyen por temporada? ¿Cuándo?',
+      'bedd.season.hint': 'Por ejemplo, un hotel normalmente recibe más dinero en verano.',
+      'bedd.season.months': 'Seleccione los meses',
+      'bedd.ubo.title': '11. Beneficiarios finales (UBO)',
+      'bedd.ubo.hint': 'Responda las siguientes preguntas por cada beneficiario final: las personas que poseen el 25% o más de la empresa o que la controlan.',
+      'bedd.ubo.add': 'Agregar otro UBO',
+      'bedd.ubo.exp.title': '11.1. ¿Qué experiencia tiene en el mercado de la actividad específica de la empresa? Seleccione todas las que apliquen, incluida la experiencia adquirida en esta empresa.',
+      'bedd.ubo.exp.1': 'Fundó o dirigió activamente un negocio que realiza la misma actividad.',
+      'bedd.ubo.exp.2': 'Ocupó un puesto técnico, profesional u operativo en un negocio que realiza la misma actividad.',
+      'bedd.ubo.exp.3': 'Gestionó ventas, compras, distribución o relaciones con clientes en este mercado.',
+      'bedd.ubo.exp.4': 'Trabajó en un área relacionada de la industria o prestó servicios profesionales a negocios de este sector.',
+      'bedd.ubo.exp.5': 'Invirtió en negocios de este sector sin participar en su administración u operación.',
+      'bedd.ubo.exp.6': 'Tiene formación o capacitación relevante, pero no experiencia práctica en esta actividad o mercado.',
+      'bedd.ubo.exp.7': 'No tiene experiencia, formación ni capacitación relevante en esta actividad o mercado.',
+      'bedd.ubo.fn.title': '11.2. ¿Qué funciones desempeña realmente en la empresa, independientemente de su cargo formal? Seleccione todas las que apliquen.',
+      'bedd.ubo.fn.1': 'Define la estrategia del negocio o toma decisiones importantes, como aprobar presupuestos o nombrar a la alta dirección.',
+      'bedd.ubo.fn.2': 'Administra la operación diaria del negocio.',
+      'bedd.ubo.fn.3': 'Selecciona o negocia con clientes, proveedores o socios comerciales.',
+      'bedd.ubo.fn.4': 'Realiza o supervisa personalmente las actividades técnicas o profesionales necesarias para entregar los productos o servicios de la empresa.',
+      'bedd.ubo.fn.5': 'Decide cómo se usan los fondos de la empresa o aprueba pagos significativos.',
+      'bedd.ubo.fn.6': 'Tiene una participación accionaria o de inversión sin intervenir en las decisiones ni en la operación del negocio.',
+      'bedd.ubo.fn.7': 'Desempeña una función que no corresponde a las categorías anteriores.',
+      'bedd.ubo.fn.other.ph': 'Describa la función',
+      'bedd.oath.title': '12. Declaro bajo protesta de decir verdad que la información de este formulario es verdadera y exacta, y que no he omitido ninguna información relevante que pudiera afectar este proceso.',
+      'bedd.pep.title': '13. Declaro que no soy una persona políticamente expuesta (PEP), ni lo son los UBO, accionistas u otros representantes legales de la empresa, ni tenemos vínculos con funcionarios públicos o autoridades que pudieran interferir con la transparencia requerida para esta relación.',
+      'err.bedd.cash': 'Pregunta 3: seleccione el porcentaje en efectivo.',
+      'err.bedd.ticket': 'Pregunta 4: escriba el ticket promedio, solo números (por ejemplo: 1500).',
+      'err.bedd.channels': 'Pregunta 5: seleccione al menos un canal y especifique cada canal seleccionado.',
+      'err.bedd.customers': 'Pregunta 6: seleccione al menos un tipo de cliente (y descríbalo si eligió «Otro»).',
+      'err.bedd.suppliers': 'Pregunta 7: indique al menos un proveedor con su nombre y país.',
+      'err.bedd.wires': 'Pregunta 8: seleccione una opción y, si envía o recibe transferencias internacionales, los países.',
+      'err.bedd.abroad': 'Pregunta 9: seleccione Sí o No y, si opera fuera de México, los países.',
+      'err.bedd.season': 'Pregunta 10: seleccione Sí o No y, si hay temporadas, los meses.',
+      'err.bedd.ubo': 'Pregunta 11: para cada UBO escriba el nombre y seleccione su experiencia y funciones (describa la función si eligió la última opción).',
+      'err.bedd.oath': 'Pregunta 12: seleccione Sí o No.',
+      'err.bedd.pep': 'Pregunta 13: seleccione Sí o No.',
+
+      'success.title': '¡Gracias!',
+      'success.message': 'Su información se ha enviado correctamente.'
+    },
+
+    en: {
+      'app.title.medium': 'Additional questions',
+      'app.title.high': 'Additional questions',
+      'btn.submit': 'Submit',
+      'btn.saving': 'Saving…',
+      'btn.remove': 'Remove',
+      'opt.yes': 'Yes',
+      'opt.no': 'No',
+      'hint.selectOne': 'Select one option.',
+      'hint.selectMany': 'You may select multiple options.',
+
+      'legalRep.title': '1. Full Name of Legal Representative',
+      'legalRep.ph': 'Enter full name',
+      'companyName.title': '2. Company name',
+      'companyName.ph': 'Enter the company name',
+      'email.title': '3. Email',
+      'email.ph': 'name@example.com',
+
+      'q1.title': '4. Is the company currently engaged in any of the following activities?',
+      'q1.opt.1': 'Gambling, contests, or raffles',
+      'q1.opt.2': 'Provision of construction services or development of real estate, or intermediation in the transfer of ownership or establishment of rights over such property',
+      'q1.opt.3': "Issuance or commercialization of traveler's checks",
+      'q1.opt.4': 'Auctioning or habitual/professional commercialization of works of art',
+      'q1.opt.5': 'Armoring services',
+      'q1.opt.6': "Independent professional services where you act on a client's behalf to do any of the following: (a) Buy/sell real estate, (b) Manage client money, assets, or bank/investment accounts, or (c) Set up, run, or restructure companies, trusts or other legal entities (including buying/selling companies)",
+      'q1.opt.7': 'Receipt of donations',
+      'q1.opt.8': 'Establishment of personal rights of use or enjoyment of real estate',
+      'q1.opt.9': 'Issuance or commercialization of credit cards, service cards, prepaid cards, or any other instrument that constitutes a store of monetary value',
+      'q1.opt.10': 'Granting of loans or credits, or guarantee operations',
+      'q1.opt.11': 'Habitual or professional commercialization or intermediation of Precious Metals, Precious Stones, jewelry, or watches',
+      'q1.opt.12': 'Commercialization or distribution of vehicles, new or used',
+      'q1.opt.13': 'Services for the transport or custody of money or valuables',
+      'q1.opt.14': 'Public faith services (notaries or public brokers)',
+      'q1.opt.15': 'Provision of foreign trade services as a customs agent or representative',
+      'q1.opt.16': 'Exchange of virtual assets or cryptocurrency',
+      'q1.opt.17': 'None of the above',
+
+      'q1_1.title': '4.1. How long has the company been engaged in this activity?',
+      'q1_1.opt.1': '0 – 5 years',
+      'q1_1.opt.2': '5 – 10 years',
+      'q1_1.opt.3': 'More than 10 years',
+
+      'q2.title': '5. Does the company operate in or have direct relationships with any of the following jurisdictions?',
+      'q2.viewlist': 'View full list',
+
+      // Q5.1 — Which jurisdictions (internal q2_1, shown only when Q5 = Yes)
+      'q2_1.title': '5.1. Please list all the jurisdictions where the company operates or has direct relationships.',
+      'q2_1.hint': 'Write one country per line, or separate them with commas.',
+      'q2_1.ph': 'For example: Panama, Hong Kong, United Arab Emirates',
+
+      'q3.title': '6. Who are your 3 main providers by volume?',
+      'q3.hint': 'In case of an individual, please provide their full name, RFC and CURP.<br>In case of companies, please provide their full legal name and RFC. Add at least one provider.',
+
+      'q4.title': '7. Which segment represents the clients you have?',
+      'q4.opt.1': 'My clientele consists of the general consumer and not specific or identifiable individuals or corporations (i.e. the business is a restaurant that serves a multitude of people or a hardware store with multiple individual clients).',
+      'q4.opt.2': 'My main clients are specific and identifiable individuals or companies (a business that works mainly under contracts or recurring orders with a small number of known customers, such that it can identify its main clients by name/corporate name and RFC, and those clients represent a significant share of its sales. For example, a logistics or transport company that operates routes mainly for specific shippers under recurring service orders).',
+      'q4.opt.3': 'All of the above, with both identifiable clients and the general public as consumers.',
+
+      'q4_1.title': '7.1. Who are your 3 main clients by volume?',
+      'q4_1.hint': 'In case of an individual, please provide their full name, RFC and CURP.<br>In case of companies, please provide their corporate name and RFC. Add at least one client.',
+
+      'q5.title': '8. Please explain your business model.',
+      'q5.ph': 'Enter your answer...',
+
+      'q5_1.title': '8.1. Other Administrators or Directors',
+      'q5_1.hint': 'Please provide the full name, date of birth and country of residence of your general director or, given the case, of at least 2 members of your board of directors. Please provide the official ID of the above mentioned people. Add at least 1 general director and at least 2 members of the board.',
+
+      'q5_2.title': '8.2. Information from shareholders',
+      'q5_2.hint': 'From all of the company\'s shareholders with shares representing directly or indirectly 10% or more of its capital stock, please provide: full name, CURP or tax identification number when CURP is not available and RFC when available or, given the case, tax identification number. Add at least one shareholder.',
+
+      'q6.medium.title': "9. Please provide the information of every ultimate beneficial owner (UBO) of the company holding, directly or indirectly, 25% or more of the capital stock.",
+      'q6.medium.hint': 'You must add each and every UBO with 25% or more ownership. For each UBO upload two documents: the proof of address and the Tax Status Certificate (Constancia de Situación Fiscal, CSF). Each file may be up to 10 MB.',
+      'q6.high.title': "9. Please provide information of the UBO's.",
+      'q6.high.hint': 'Add at least one UBO. You may upload any document up to 10 MB.',
+      'q6.amount.title': 'Approximate amount contributed by the UBO to start the business',
+      'q6.amount.opt.1': 'Less than $50,000.00 MXN (specify).',
+      'q6.amount.opt.2': 'Between $50,001.00 - $100,000.00 MXN.',
+      'q6.amount.opt.3': 'Between $100,001.00 - $150,000.00 MXN.',
+      'q6.amount.opt.4': 'More than $150,000.00 (specify)',
+      'q6.amount.specify.ph': 'Text or amount',
+      'q6.howlong.title': 'How long has the UBO contributed to the company?',
+      'q6.howlong.opt.1': 'Between 1 month and less than a year.',
+      'q6.howlong.opt.2': 'Between 1 and 2 years.',
+      'q6.howlong.opt.3': 'Between 2 and 5 years.',
+      'q6.howlong.opt.4': 'More than 5 years (specify)',
+      'q6.howlong.specify': 'Specify (e.g. number of years)',
+      'q6.source.title': "What is the source of the UBO's wealth to provide the company with growth funds or investment?",
+      'q6.source.opt.1': 'Salary/bonuses (employment)',
+      'q6.source.opt.2': 'Business profits/dividends from another company',
+      'q6.source.opt.3': 'Sale of a business / shares',
+      'q6.source.opt.4': 'Sale of real estate or other asset',
+      'q6.source.opt.5': 'Inheritance',
+      'q6.source.opt.6': 'Investment returns (securities/funds/crypto/other)',
+      'q6.source.opt.7': 'Loan (bank or third party)',
+      'q6.source.opt.8': 'Other (specify)',
+      'q6.sourceProof.title': 'Proof of Source of Wealth',
+      'q6.proofAddress.title': 'Add UBO Proof of address',
+      'q6.declaration.text': 'I declare that the information provided is true, accurate, and complete to the best of my knowledge, and that the funds/resources described are of lawful origin.',
+      'q6.specify': 'Specify',
+
+      'q7.title': '10. I declare under oath that the information in this form is true and accurate, and that I have not omitted any relevant information that could affect this process.',
+      'q8.title': "11. I declare that I am not a politically exposed person (PEP), nor the company's UBOs, shareholders or other legal representatives, nor do we have ties with public officials or authorities that could interfere with the transparency required for this relationship.",
+
+      'btn.addIndividual': 'Add individual',
+      'btn.addCompany': 'Add company',
+      'btn.addDirector': 'Add general director',
+      'btn.addBoard': 'Add member of board',
+      'btn.addShareholder': 'Add shareholder',
+      'btn.addUbo': 'Add Information about UBO',
+      'entity.individual': 'Individual',
+      'entity.company': 'Company',
+      'entity.generalDirector': 'General director',
+      'entity.boardMember': 'Member of board',
+      'entity.shareholder': 'Shareholder',
+      'entity.ubo': 'UBO',
+      'field.fullName': 'Full name',
+      'field.rfc': 'RFC',
+      'field.curp': 'CURP',
+      'field.fullLegalName': 'Full legal name',
+      'field.dob': 'Date of birth',
+      'field.country': 'Country of residence',
+      'field.officialIdTitle': 'Upload Official ID',
+      'field.officialId': 'Official ID (document, max 10 MB)',
+      'field.curpIf': 'CURP (if available)',
+      'field.rfcIf': 'RFC (if available)',
+      'field.taxNumber': 'Tax number (if no CURP/RFC) (optional)',
+      'field.ownershipPct': 'Ownership percentage',
+      'field.uboName': 'UBO Full Name',
+      'field.uboProof': 'UBO proof of address (document, max 10 MB)',
+      'field.uboCsf': 'UBO Tax Status Certificate — CSF (document, max 10 MB)',
+      'field.uboPosition': 'Position or title within the company (if any)',
+      'field.uboExpertise': "Please describe the UBO's relevant expertise (up to 250 words): Include information such as years of experience, sectors/markets, roles held, key skills, education/certifications, notable achievements, and other relevant information.",
+      'field.uboRole': "Describe the UBO's role and main responsibilities within the company (up to 250 words)",
+      'field.uboDecisions': 'What decisions related to funds/resources does the UBO approve or influence (use, distribution, disposal, etc.)',
+      'field.docMax': 'Document, max 10 MB',
+
+      'sig.title': 'Add your signature',
+      'sig.placeholder': 'Sign here',
+      'sig.remove': 'Remove signature',
+
+      'file.tooBig': 'File must be 10 MB or smaller.',
+
+      'err.legalRep': "Question 1: enter the legal representative's full name.",
+      'err.companyName': 'Question 2: enter the company name.',
+      'err.email': 'Question 3: enter a valid email.',
+      'err.q1': 'Question 4: select at least one option.',
+      'err.q1_1': 'Question 4.1: select one option.',
+      'err.q2': 'Question 5: select Yes or No.',
+      'err.q2_1': 'Question 5.1: list the jurisdictions where the company operates or has direct relationships.',
+      'err.q3': 'Question 6: add at least one provider (individual or company).',
+      'err.q4': 'Question 7: select one option.',
+      'err.q4_1': 'Question 7.1: add at least one client (individual or company).',
+      'err.q5': 'Question 8: please explain your business model.',
+      'err.q5_1': 'Question 8.1: add at least 1 general director OR at least 2 members of the board.',
+      'err.q5_2': 'Question 8.2: add at least one shareholder.',
+      'err.q6': 'Question 9: add at least one UBO.',
+      'err.q6.uboName': 'Question 9: UBO Full Name is required.',
+      'err.q6.file': 'Question 9: proof of address file is required for each UBO.',
+      'err.q6.csf': 'Question 9: the Tax Status Certificate (CSF) is required for each UBO.',
+      'err.q6.fileBig': 'Question 9: one of the files exceeds 10 MB.',
+      'err.q6.declaration': 'Question 9: declaration Yes/No is required for each UBO.',
+      'err.q7': 'Question 10: select Yes or No.',
+      'err.q8': 'Question 11: select Yes or No.',
+      'err.signature': 'Please add your signature.',
+      'err.network': 'Could not submit. Check your connection and try again.',
+
+      // ===== Registered-company surveys (new_company / existing_company) =====
+      'app.title.newCompany': 'Additional questions',
+      'app.title.existingCompany': 'Additional questions',
+
+      // Q3 — differs by survey
+      'reg.padron.title': '3. Proof of registration in the Padrón',
+      'reg.padron.hint': 'Acknowledgment of your registration in the Federal Registry of Vulnerable Activities, issued by the Ministry of Finance electronic system (SAT Portal). Upload the acknowledgment you received when you completed the registration.',
+      'reg.notices.title': '3. Records of filed Vulnerable Activity notices',
+      'reg.notices.hint': 'The receipts confirming that you filed your Vulnerable Activity notices for the last 3 months. If there was nothing to report in a given month, include the corresponding "no transactions" notice. Combine everything into a single file.',
+
+      // Q4 — tax compliance opinion
+      'reg.tax.title': '4. Positive tax compliance opinion',
+      'reg.tax.hint': 'The "Opinión del cumplimiento de obligaciones fiscales" issued by the SAT, in a positive sense. Independently of your registration in the SAT register, this document confirms that the company is up to date with its tax obligations and genuinely operating. An opinion in a negative sense, or one showing a "not located" or restricted status, means we will review your application in more detail.',
+      'reg.tax.link': 'How to obtain it on the SAT Portal',
+
+      // Q5 — compliance program (optional)
+      'reg.compliance.title': '5. Evidence of your compliance program',
+      'reg.compliance.hint': 'Your internal AML/CFT and KYC policies manual: the document describing how the company prevents money laundering and terrorist financing, how it identifies its clients, who is responsible for compliance, and how records are kept. If you have such a manual, upload it.',
+
+      // Q6 — origin of funds
+      'reg.funds.title': '6. What is the origin of the funds the business operates with?',
+      'reg.funds.opt.1': 'Capital contributed by the shareholders or owners',
+      'reg.funds.opt.2': "Profits generated by the company's own operations",
+      'reg.funds.opt.3': 'Bank financing or a credit line',
+      'reg.funds.opt.4': 'Loan or investment from a third party (individual or company)',
+      'reg.funds.opt.5': 'Sale of assets, of a business or of shares',
+      'reg.funds.opt.6': 'Other (specify)',
+      'reg.funds.other.ph': 'Describe the origin of the funds',
+
+      // Q7 — UBO (first six fields of the High Risk UBO block)
+      'reg.ubo.title': "8. Please provide information of the UBO's",
+      'reg.ubo.hint': 'Add the information of every ultimate beneficial owner (UBO).',
+      'reg.uboExpertise': "Please describe the UBO's relevant expertise (between 100 and 250 words): Include information such as years of experience, sectors/markets, roles held, key skills, education/certifications, notable achievements, and other relevant information.",
+      'reg.uboRole': "Describe the UBO's role and main responsibilities within the company (between 100 and 250 words).",
+      'reg.words.range': 'words (min 100, max 250)',
+
+      // Q8 — average ticket
+      'reg.ticket.title': '7. What is your average ticket per transaction, in Mexican pesos (MXN)?',
+      'reg.ticket.hint': 'Enter the typical amount of a single sale or transaction, in MXN.',
+      'reg.ticket.ph': 'For example: $15,000.00 MXN',
+
+      'err.reg.doc3': 'Question 3: the document is required.',
+      'err.reg.tax': 'Question 4: the tax compliance opinion is required.',
+      'err.reg.funds': 'Question 6: select the origin of the funds.',
+      'err.reg.fundsOther': 'Question 6: describe the origin of the funds.',
+      'err.reg.ubo': 'Question 8: add at least one UBO.',
+      'err.reg.uboFields': 'Question 8: fill in every required field for each UBO.',
+      'err.reg.uboWords': "Question 8: each UBO's expertise and responsibilities fields must be between 100 and 250 words.",
+      'err.reg.ticket': 'Question 7: enter your average ticket.',
+      'err.reg.oath': 'Question 9: select Yes or No.',
+      'err.reg.pep': 'Question 10: select Yes or No.',
+
+      'badge.optional': 'Optional',
+      'reg.oath.title': '9. I declare under oath that the information in this form is true and accurate, and that I have not omitted any relevant information that could affect this process.',
+      'reg.pep.title': "10. I declare that I am not a politically exposed person (PEP), nor the company's UBOs, shareholders or other legal representatives, nor do we have ties with public officials or authorities that could interfere with the transparency required for this relationship.",
+
+      // ===== Advanced EDD ($1,000,000 – $10,000,000) =====
+      'app.title.edd': 'Additional questions',
+      'field.docsMax': 'Documents, max 10 MB each',
+      'field.photosMax': 'Photos (compressed automatically)',
+      'btn.removeFile': 'Remove',
+      'file.tooMany': 'You have reached the maximum number of files for this question.',
+
+      'edd.licenses.title': '3. Which licenses, registrations or authorizations are required to carry out your economic activity?',
+      'edd.licenses.hint': 'List them and attach a copy of each one. If your company does not need any governmental license, registration or authorization, tick the box.',
+      'edd.licenses.none': 'The company does not require a governmental authorization, license or registration to perform its economic activity.',
+      'edd.licenses.label': 'Licenses, registrations or authorizations',
+      'edd.licenses.ph': 'For example: COFEPRIS sanitary license…',
+
+      'edd.padron.title': "4. Registration in SAT's Registry for Vulnerable Activities (Padrón de Actividades Vulnerables)",
+      'edd.padron.hint': "Attach the acknowledgment of your company's registration in SAT's Padrón de Actividades Vulnerables.",
+      'edd.padron.none': "The company does not require registration in SAT's Padrón de Actividades Vulnerables.",
+      'edd.padron.why': 'Please explain why the company does not require this registration',
+
+      'edd.notices.title': '4.1. Vulnerable Activity notices filed with SAT in the last 3 months',
+      'edd.notices.hint': 'Attach the receipts of the Vulnerable Activity notices your company filed with SAT in the last 3 months, including any "no transactions" notices.',
+
+      'edd.tax.title': '5. Latest annual tax return',
+      'edd.tax.hint': "Attach the company's latest annual tax return, with its SAT filing receipt.",
+      'edd.tax.notFiled': 'The company has not filed its first annual tax return yet (it was recently incorporated).',
+      'edd.tax.subHint': "Attach the monthly income tax (ISR) and VAT (IVA) returns filed since incorporation, with their SAT receipts. If none have been filed yet, attach the company's latest financial statements signed by the legal representative and the accountant.",
+
+      'edd.photos.title': "6. Photos of the company's operation (at least 3)",
+      'edd.photos.hint': "Upload at least 3 photos showing where and how the business operates, for example:<ul><li>Your offices, store or any other place where the economic activity is carried out.</li><li>If you sell products or goods: the products, the warehouse where you keep them and/or the space where you sell them.</li><li>If your activity involves logistics: the means you use (company vehicles, courier waybills, merchandise ready to be shipped).</li><li>Manufacturing spaces such as factories, assembly plants or other processing facilities.</li></ul>",
+
+      'edd.oath.title': '7. I declare under oath that the information in this form is true and accurate, and that I have not omitted any relevant information that could affect this process.',
+      'edd.pep.title': "8. I declare that I am not a politically exposed person (PEP), nor the company's UBOs, shareholders or other legal representatives, nor do we have ties with public officials or authorities that could interfere with the transparency required for this relationship.",
+
+      'err.edd.licenses': 'Question 3: list the licenses and attach them, or tick the box if none are required.',
+      'err.edd.padron': 'Question 4: attach the Padrón registration acknowledgment, or tick the box if it is not required.',
+      'err.edd.padronWhy': 'Question 4: explain why the company does not require the registration.',
+      'err.edd.notices': 'Question 4.1: attach the notice receipts for the last 3 months.',
+      'err.edd.tax': 'Question 5: attach the latest annual tax return, or tick the box if it has not been filed yet.',
+      'err.edd.taxSub': 'Question 5: attach the monthly ISR and VAT returns or the latest financial statements.',
+      'err.edd.photos': 'Question 6: upload at least 3 photos.',
+      'err.edd.oath': 'Question 7: select Yes or No.',
+      'err.edd.pep': 'Question 8: select Yes or No.',
+      'err.edd.total': 'The attached files are too large in total (max 35 MB). Please attach fewer or smaller files.',
+      'err.edd.photoBig': 'Question 6: one of the photos is still larger than 10 MB after compression. Please use a smaller photo.',
+
+      // ---- Basic EDD ($250,000 – $1,000,000) ----
+      'opt.other': 'Other',
+      'bedd.cash.title': '3. What percentage of your business do you run in cash?',
+      'bedd.cash.opt4': 'More than 60%',
+      'bedd.ticket.title': '4. What is the average ticket value of the goods or services the company sells?',
+      'bedd.ticket.hint': 'Amount in Mexican pesos (MXN), numbers only.',
+      'bedd.channels.title': '5. How do most of your customers find you?',
+      'bedd.channels.hint': 'Select all that apply and specify each channel.',
+      'bedd.channels.store': 'In-store',
+      'bedd.channels.store.ph': 'Store or branch address',
+      'bedd.channels.online': 'Online',
+      'bedd.channels.online.ph': 'Website, social media, marketplace…',
+      'bedd.channels.resellers': 'Through distributors or resellers',
+      'bedd.channels.resellers.ph': 'Names of the main distributors or resellers',
+      'bedd.channels.other.ph': 'Describe the channel',
+      'bedd.customers.title': '6. Who are your customers?',
+      'bedd.customers.large': 'Large businesses',
+      'bedd.customers.sme': 'Small and medium-sized businesses',
+      'bedd.customers.individuals': 'Individuals',
+      'bedd.customers.gov': 'Government organizations',
+      'bedd.customers.other.ph': 'Describe your customers',
+      'bedd.suppliers.title': '7. Who are your 3 main suppliers and where are they located?',
+      'bedd.suppliers.hint': 'If you have fewer than 3 suppliers, remove the extra rows.',
+      'bedd.suppliers.add': 'Add supplier',
+      'bedd.suppliers.name': "Supplier's name or legal name",
+      'bedd.suppliers.country': 'Country',
+      'bedd.wires.title': '8. Do you receive or send wire transfers to or from other countries?',
+      'bedd.wires.both': 'Yes, I receive wire transfers from and send them to other countries.',
+      'bedd.wires.send': 'Yes, but I only send wire transfers to other countries.',
+      'bedd.wires.receive': 'Yes, but I only receive wire transfers from other countries.',
+      'bedd.wires.no': 'No, I do not receive or send wire transfers to or from other countries.',
+      'bedd.wires.countries': 'Select the countries',
+      'bedd.abroad.title': '9. Do you operate in countries outside Mexico?',
+      'bedd.abroad.countries': 'Select the countries where you operate',
+      'bedd.country.search': 'Search country…',
+      'bedd.season.title': '10. Do your incoming or outgoing payments increase or decrease seasonally? When?',
+      'bedd.season.hint': 'For example, a hotel usually receives more money during the summer.',
+      'bedd.season.months': 'Select the months',
+      'bedd.ubo.title': '11. Ultimate beneficial owners (UBOs)',
+      'bedd.ubo.hint': 'Answer the questions below for each UBO: the people who own 25% or more of the company or control it.',
+      'bedd.ubo.add': 'Add another UBO',
+      'bedd.ubo.exp.title': "11.1. What experience does the UBO have in the market of the company's specific business activity? Select all that apply, including experience gained in this company.",
+      'bedd.ubo.exp.1': 'Founded or actively managed a business carrying out the same activity.',
+      'bedd.ubo.exp.2': 'Held a technical, professional or operational role in a business carrying out the same activity.',
+      'bedd.ubo.exp.3': 'Managed sales, purchasing, distribution or customer relationships in this market.',
+      'bedd.ubo.exp.4': 'Worked in a related part of the industry or provided professional services to businesses in this sector.',
+      'bedd.ubo.exp.5': 'Invested in businesses in this sector without participating in their management or operations.',
+      'bedd.ubo.exp.6': 'Has relevant education or training, but no practical experience in this activity or market.',
+      'bedd.ubo.exp.7': 'Has no relevant experience, education or training in this activity or market.',
+      'bedd.ubo.fn.title': '11.2. Which functions does the UBO actually perform in the company, regardless of their formal title? Select all that apply.',
+      'bedd.ubo.fn.1': 'Sets business strategy or makes major decisions, such as approving budgets or appointing senior management.',
+      'bedd.ubo.fn.2': 'Manages day-to-day business operations.',
+      'bedd.ubo.fn.3': 'Selects or negotiates with customers, suppliers or business partners.',
+      'bedd.ubo.fn.4': "Personally performs or supervises the technical or professional activities needed to deliver the company's products or services.",
+      'bedd.ubo.fn.5': 'Decides how company funds are used or approves significant payments.',
+      'bedd.ubo.fn.6': 'Holds an ownership or investment interest without participating in business decisions or operations.',
+      'bedd.ubo.fn.7': 'Performs a function that does not fit the categories above.',
+      'bedd.ubo.fn.other.ph': 'Describe the function',
+      'bedd.oath.title': '12. I declare under oath that the information in this form is true and accurate, and that I have not omitted any relevant information that could affect this process.',
+      'bedd.pep.title': "13. I declare that I am not a politically exposed person (PEP), nor are the company's UBOs, shareholders or other legal representatives, and that we have no ties to public officials or authorities that could interfere with the transparency required for this relationship.",
+      'err.bedd.cash': 'Question 3: select the share of cash.',
+      'err.bedd.ticket': 'Question 4: enter the average ticket, numbers only (for example: 1500).',
+      'err.bedd.channels': 'Question 5: select at least one channel and specify each selected channel.',
+      'err.bedd.customers': 'Question 6: select at least one customer type (and describe it if you chose "Other").',
+      'err.bedd.suppliers': 'Question 7: enter at least one supplier with its name and country.',
+      'err.bedd.wires': 'Question 8: select an option and, if you send or receive international wire transfers, the countries.',
+      'err.bedd.abroad': 'Question 9: select Yes or No and, if you operate outside Mexico, the countries.',
+      'err.bedd.season': 'Question 10: select Yes or No and, if there are seasons, the months.',
+      'err.bedd.ubo': 'Question 11: for each UBO enter the name and select their experience and functions (describe the function if you chose the last option).',
+      'err.bedd.oath': 'Question 12: select Yes or No.',
+      'err.bedd.pep': 'Question 13: select Yes or No.',
+
+      'success.title': 'Thank you!',
+      'success.message': 'Your information has been submitted successfully.'
+    }
+  };
+
+  var LANG_KEY = 'surveyLang';
+
+  function getLang() {
+    try {
+      var l = localStorage.getItem(LANG_KEY);
+      return (l === 'en' || l === 'es') ? l : 'es';
+    } catch (e) {
+      return 'es';
+    }
+  }
+
+  function t(key, lang) {
+    lang = lang || getLang();
+    var d = DICT[lang] || DICT.es;
+    if (d[key] != null) return d[key];
+    if (DICT.es[key] != null) return DICT.es[key];
+    return key;
+  }
+
+  function applyTranslations(root) {
+    root = root || document;
+    var nodes = root.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var text = t(nodes[i].getAttribute('data-i18n'));
+      // data-qnum="13" turns "4. Title" into "13. Title" (a page that reorders questions).
+      var qnum = nodes[i].getAttribute('data-qnum');
+      if (qnum) text = text.replace(/^\d+(?:\.\d+)?\./, qnum + '.');
+      nodes[i].textContent = text;
+    }
+    var htmlNodes = root.querySelectorAll('[data-i18n-html]');
+    for (var j = 0; j < htmlNodes.length; j++) htmlNodes[j].innerHTML = t(htmlNodes[j].getAttribute('data-i18n-html'));
+    var phNodes = root.querySelectorAll('[data-i18n-ph]');
+    for (var k = 0; k < phNodes.length; k++) phNodes[k].setAttribute('placeholder', t(phNodes[k].getAttribute('data-i18n-ph')));
+  }
+
+  function updateToggleActive() {
+    var lang = getLang();
+    var btns = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute('data-lang') === lang) btns[i].classList.add('active');
+      else btns[i].classList.remove('active');
+    }
+  }
+
+  function setLang(lang) {
+    if (lang !== 'en' && lang !== 'es') lang = 'es';
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.documentElement.lang = lang;
+    applyTranslations(document);
+    updateToggleActive();
+    // Pages that build labels outside the dictionary (country and month names) re-render on this.
+    try { document.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: lang } })); } catch (e) {}
+  }
+
+  function init() {
+    document.documentElement.lang = getLang();
+    applyTranslations(document);
+    var btns = document.querySelectorAll('[data-lang]');
+    for (var i = 0; i < btns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { setLang(btn.getAttribute('data-lang')); });
+      })(btns[i]);
+    }
+    updateToggleActive();
+  }
+
+  window.I18N = { t: t, applyTranslations: applyTranslations, setLang: setLang, getLang: getLang };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script>
+// ISO 3166-1 alpha-2 country codes plus localized names. Answers store the code;
+// the browser's Intl.DisplayNames turns it into "Estados Unidos" / "United States",
+// so no translated country table has to be maintained here.
+(function () {
+  var CODES = (
+    'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ' +
+    ' ' +
+    'BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR' +
+    ' ' +
+    'CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR' +
+    ' ' +
+    'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU' +
+    ' ' +
+    'ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ' +
+    ' ' +
+    'LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ' +
+    ' ' +
+    'MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF' +
+    ' ' +
+    'PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI' +
+    ' ' +
+    'SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR' +
+    ' ' +
+    'TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
+  ).split(' ');
+
+  var cache = {};
+  function name(code, lang) {
+    lang = lang === 'en' ? 'en' : 'es';
+    if (!cache[lang]) {
+      try { cache[lang] = new Intl.DisplayNames([lang === 'es' ? 'es-MX' : 'en'], { type: 'region' }); } catch (e) { cache[lang] = null; }
+    }
+    var n = cache[lang] ? cache[lang].of(code) : null;
+    return n || code;
+  }
+
+  // Codes sorted by their name in the given language.
+  function sorted(lang) {
+    var collator = new Intl.Collator(lang === 'en' ? 'en' : 'es');
+    return CODES.slice().sort(function (a, b) { return collator.compare(name(a, lang), name(b, lang)); });
+  }
+
+  var api = { codes: CODES, name: name, sorted: sorted };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else window.COUNTRIES = api;
+})();
+
+</script>
+<script>window.EDD_SUCCESS_HTML = "\u003cdiv class=\"success-screen\">\n      \u003cdiv class=\"success-check\" aria-hidden=\"true\">\n        \u003csvg viewBox=\"0 0 52 52\" width=\"72\" height=\"72\">\n          \u003ccircle cx=\"26\" cy=\"26\" r=\"25\" fill=\"none\" stroke=\"#2e7d32\" stroke-width=\"2\">\u003c/circle>\n          \u003cpath fill=\"none\" stroke=\"#2e7d32\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14 27 l8 8 l16 -18\">\u003c/path>\n        \u003c/svg>\n      \u003c/div>\n      \u003cp class=\"success-message\" data-i18n=\"success.message\">Your information has been submitted successfully.\u003c/p>\n    \u003c/div>";</script>
+<script>
+// Runs in the Apps Script web app page before survey-edd-common.js. build.js points
+// that file's submit and success steps here, so the questionnaire code stays the
+// same as on the website: instead of POST /api/submit, files go to Drive one by
+// one and the answers (with file links in place of the file contents) go to the
+// response spreadsheet.
+(function () {
+  var PARALLEL_UPLOADS = 3;
+
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      runner[fn].apply(runner, args);
+    });
+  }
+
+  // Every { fileName, fileBase64, mimeType } object anywhere in the answers.
+  function findFiles(value, out) {
+    if (Array.isArray(value)) value.forEach(function (v) { findFiles(v, out); });
+    else if (value && typeof value === 'object') {
+      if (typeof value.fileBase64 === 'string') out.push(value);
+      else Object.keys(value).forEach(function (k) { findFiles(value[k], out); });
+    }
+    return out;
+  }
+
+  // Runs task(item) for every item, at most `limit` at a time.
+  function pool(items, limit, task) {
+    var next = 0;
+    function worker() {
+      if (next >= items.length) return Promise.resolve();
+      var item = items[next++];
+      return task(item).then(worker);
+    }
+    var workers = [];
+    for (var i = 0; i < Math.min(limit, items.length); i++) workers.push(worker());
+    return Promise.all(workers);
+  }
+
+  window.EDD_SUBMIT = function (url, init) {
+    var payload = JSON.parse(init.body);
+    var answers = payload.answers;
+    var files = findFiles(answers, []);
+    var signature = answers.signature;
+    if (typeof signature === 'string' && signature.indexOf('data:') === 0) {
+      files.push({ fileName: 'signature.png', mimeType: 'image/png', fileBase64: signature.split(',')[1], isSignature: true });
+    }
+
+    return call('beginSubmission', payload.surveyType, answers.companyName || '').then(function (token) {
+      return pool(files, PARALLEL_UPLOADS, function (f) {
+        return call('uploadFile', token, f.fileName, f.mimeType, f.fileBase64).then(function (saved) {
+          delete f.fileBase64;
+          f.fileUrl = saved.url;
+          if (f.isSignature) answers.signature = saved.url;
+        });
+      }).then(function () {
+        return call('finishSubmission', token, payload);
+      });
+    }).then(function () {
+      return { ok: true };
+    });
+  };
+
+  // Same screen as success.html, shown in place: the page cannot navigate inside
+  // the Apps Script frame.
+  window.EDD_ON_SUCCESS = function () {
+    var title = document.querySelector('.header h1');
+    if (title) title.setAttribute('data-i18n', 'success.title');
+    var form = document.getElementById('survey-form');
+    var screen = document.createElement('div');
+    screen.innerHTML = window.EDD_SUCCESS_HTML;
+    form.parentNode.replaceChild(screen.firstElementChild, form);
+    if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(document);
+    window.scrollTo(0, 0);
+  };
+})();
+
+</script>
+<script>
+// Shared by the EDD questionnaires: Basic, Advanced and the combined Basic + Advanced
+// page. Each questionnaire's own questions live in a "part" (window.EDD_PARTS.*,
+// defined in survey-basic-edd.js / survey-edd.js); this file owns what every page
+// has once — legal representative, company name, oath, PEP, signature — and submit.
+//
+// A part is { validate(): string[], collect(): object | Promise<object> }. collect()
+// may reject with an Error carrying `userMessage` to show the respondent.
+(function () {
+  function t(key) { return (window.I18N && window.I18N.t) ? window.I18N.t(key) : key; }
+  function lang() { return (window.I18N && window.I18N.getLang) ? window.I18N.getLang() : 'es'; }
+  function retranslate(el) { if (window.I18N && window.I18N.applyTranslations) window.I18N.applyTranslations(el); }
+
+  // Error texts start with "Pregunta 4: …" / "Question 4: …". On the combined page
+  // the same question has another number, so `map` ({ '4': '13' }) rewrites it.
+  function renumber(text, map) {
+    if (!map) return text;
+    return String(text).replace(/^(\S+ )(\d+(?:\.\d+)?)(:)/, function (m, word, n, colon) {
+      return map[n] ? word + map[n] + colon : m;
+    });
+  }
+
+  function initSignature() {
+    const canvas = document.getElementById('signature-canvas');
+    const placeholder = document.getElementById('signature-placeholder');
+    const removeBtn = document.getElementById('remove-signature-btn');
+    if (!canvas || !removeBtn) return { has: function () { return false; }, data: function () { return null; } };
+
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let hasStroke = false;
+
+    function setCanvasSize() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      ctx.scale(dpr, dpr);
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+    }
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasStroke = false;
+      if (placeholder) placeholder.style.visibility = '';
+    }
+    function getCoord(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches && e.touches[0]) {
+        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      }
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      const pos = getCoord(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      hasStroke = true;
+      if (placeholder) placeholder.style.visibility = 'hidden';
+    }
+    function move(e) {
+      e.preventDefault();
+      if (!drawing) return;
+      const pos = getCoord(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+    function end(e) {
+      e.preventDefault();
+      drawing = false;
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('mouseleave', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end, { passive: false });
+
+    removeBtn.addEventListener('click', clearSignature);
+    window.addEventListener('resize', setCanvasSize);
+    setCanvasSize();
+
+    return {
+      has: function () { return hasStroke; },
+      data: function () { return hasStroke ? canvas.toDataURL('image/png') : null; },
+    };
+  }
+
+  // opts: { oathErr, pepErr } i18n keys for the declaration errors, and an optional
+  // declMap to renumber them.
+  function run(form, surveyType, parts, opts) {
+    opts = opts || {};
+    const signature = initSignature();
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+    function radio(name) {
+      const el = form.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+    function showError(text) {
+      const existing = form.querySelector('.form-actions .error-message');
+      if (existing) existing.remove();
+      if (!text) return;
+      const msg = document.createElement('p');
+      msg.className = 'error-message';
+      msg.textContent = text;
+      form.querySelector('.form-actions').prepend(msg);
+    }
+    function validate() {
+      let errors = [];
+      if (!val('legalRepName')) errors.push(t('err.legalRep'));
+      if (!val('companyName')) errors.push(t('err.companyName'));
+      parts.forEach(function (p) { errors = errors.concat(p.validate()); });
+      if (!radio('oath')) errors.push(renumber(t(opts.oathErr), opts.declMap));
+      if (!radio('pep')) errors.push(renumber(t(opts.pepErr), opts.declMap));
+      if (!signature.has()) errors.push(t('err.signature'));
+      return errors.filter(function (e, i) { return errors.indexOf(e) === i; });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const errs = validate();
+      if (errs.length > 0) { showError(errs.join(' ')); return; }
+      showError('');
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t('btn.saving'); }
+
+      Promise.all(parts.map(function (p) { return p.collect(); })).then(function (results) {
+        const answers = { legalRepName: val('legalRepName'), companyName: val('companyName') };
+        results.forEach(function (r) { Object.assign(answers, r); });
+        answers.declarationOath = radio('oath');
+        answers.declarationPep = radio('pep');
+        answers.signature = signature.data();
+        return window.EDD_SUBMIT('/api/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ surveyType: surveyType, language: lang(), answers: answers }),
+        });
+      }).then(function (res) {
+        if (!res || !res.ok) throw new Error('submit failed');
+        window.EDD_ON_SUCCESS();
+      }).catch(function (err) {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t('btn.submit'); }
+        showError((err && err.userMessage) || t('err.network'));
+      });
+    });
+  }
+
+  window.EDD_PARTS = window.EDD_PARTS || {};
+  window.EDD = { t: t, lang: lang, retranslate: retranslate, renumber: renumber, run: run };
+})();
+
+</script>
+<script>
+// Basic EDD questionnaire ($250,000 – $1,000,000). No documents: only choices,
+// country and month pickers, and one card per UBO. Countries are stored as ISO
+// codes and months as numbers 1–12, so the answers do not depend on the language.
+//
+// The questions themselves are a "part" (see survey-edd-common.js), so the combined
+// Basic + Advanced page can reuse them.
+(function () {
+  const SUPPLIER_ROWS = 3;
+
+  window.EDD_PARTS.basic = function (form) {
+    const t = window.EDD.t;
+    const lang = window.EDD.lang;
+    const retranslate = window.EDD.retranslate;
+    function countryName(code) { return window.COUNTRIES.name(code, lang()); }
+    function fold(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+
+    // Everything that shows a country or month name re-renders on a language switch.
+    const relabelers = [];
+    document.addEventListener('i18n:change', function () { relabelers.forEach(function (fn) { fn(); }); });
+
+    // --- Country picker: search box, chips of the selected countries, filtered checkbox list.
+    function makeCountryPicker(el) {
+      const exclude = (el.dataset.exclude || '').split(',').filter(Boolean);
+      const selected = [];
+      el.innerHTML =
+        '<input type="search" class="q-input country-search" autocomplete="off" data-i18n-ph="bedd.country.search">' +
+        '<div class="country-chips"></div>' +
+        '<div class="country-list" role="group"></div>';
+      const search = el.querySelector('.country-search');
+      const chips = el.querySelector('.country-chips');
+      const list = el.querySelector('.country-list');
+      retranslate(el);
+
+      function renderChips() {
+        chips.innerHTML = '';
+        selected.forEach(function (code) {
+          const chip = document.createElement('span');
+          chip.className = 'country-chip';
+          chip.textContent = countryName(code);
+          const x = document.createElement('button');
+          x.type = 'button';
+          x.setAttribute('aria-label', t('btn.remove'));
+          x.textContent = '×';
+          x.addEventListener('click', function () { toggle(code, false); });
+          chip.appendChild(x);
+          chips.appendChild(chip);
+        });
+      }
+      function renderList() {
+        list.innerHTML = '';
+        window.COUNTRIES.sorted(lang()).forEach(function (code) {
+          if (exclude.indexOf(code) >= 0) return;
+          const label = document.createElement('label');
+          label.dataset.code = code;
+          label.dataset.search = fold(countryName(code) + ' ' + window.COUNTRIES.name(code, 'en'));
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.value = code;
+          cb.checked = selected.indexOf(code) >= 0;
+          cb.addEventListener('change', function () { toggle(code, cb.checked); });
+          const span = document.createElement('span');
+          span.textContent = countryName(code);
+          label.appendChild(cb);
+          label.appendChild(span);
+          list.appendChild(label);
+        });
+        filter();
+      }
+      function filter() {
+        const q = fold(search.value.trim());
+        Array.prototype.forEach.call(list.children, function (label) {
+          label.hidden = q && label.dataset.search.indexOf(q) < 0;
+        });
+      }
+      function toggle(code, on) {
+        const i = selected.indexOf(code);
+        if (on && i < 0) selected.push(code);
+        if (!on && i >= 0) selected.splice(i, 1);
+        const cb = list.querySelector('label[data-code="' + code + '"] input');
+        if (cb) cb.checked = on;
+        renderChips();
+      }
+      search.addEventListener('input', filter);
+      // Enter in the search box would submit the form; pick the single match instead.
+      search.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const visible = Array.prototype.filter.call(list.children, function (l) { return !l.hidden; });
+        if (visible.length === 1) { toggle(visible[0].dataset.code, true); search.value = ''; filter(); }
+      });
+      relabelers.push(function () { renderList(); renderChips(); });
+      renderList();
+
+      return {
+        values: function () { return selected.slice(); },
+        clear: function () { selected.length = 0; search.value = ''; renderList(); renderChips(); },
+      };
+    }
+
+    // Shows `wrap` when the radio group `name` has one of `showValues` selected.
+    function bindReveal(name, wrap, showWhen, onHide) {
+      function update() {
+        const sel = form.querySelector('input[name="' + name + '"]:checked');
+        const show = !!sel && showWhen(sel.value);
+        wrap.hidden = !show;
+        if (!show && onHide) onHide();
+      }
+      form.querySelectorAll('input[name="' + name + '"]').forEach(function (r) { r.addEventListener('change', update); });
+      update();
+    }
+
+    // --- Q5: each selected channel reveals its own detail field
+    form.querySelectorAll('input[name="channel"]').forEach(function (cb) {
+      const detail = form.querySelector('[data-detail-for="' + cb.value + '"]');
+      cb.addEventListener('change', function () {
+        detail.hidden = !cb.checked;
+        if (!cb.checked) detail.querySelector('input').value = '';
+      });
+    });
+
+    // --- Q6: "Other" customer type needs a description
+    const customerOther = document.getElementById('customer-other');
+    const customerOtherWrap = document.getElementById('customer-other-wrap');
+    customerOther.addEventListener('change', function () {
+      customerOtherWrap.hidden = !customerOther.checked;
+      if (!customerOther.checked) document.getElementById('customer-other-text').value = '';
+    });
+
+    // --- Q7: supplier rows (name + country, Mexico first). Three by default;
+    // the respondent can remove down to one and add back up to three.
+    const supplierBox = document.getElementById('suppliers');
+    const addSupplierBtn = document.getElementById('add-supplier');
+    function renumberSuppliers() {
+      const rows = supplierBox.querySelectorAll('.supplier-row');
+      rows.forEach(function (r, i) {
+        r.querySelector('.supplier-num').textContent = (i + 1) + '.';
+        r.querySelector('.supplier-remove').hidden = rows.length === 1;
+      });
+      addSupplierBtn.hidden = rows.length >= SUPPLIER_ROWS;
+    }
+    function addSupplier() {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'supplier-row';
+      rowEl.innerHTML =
+        '<span class="supplier-num"></span>' +
+        '<input type="text" class="q-input" data-supplier-name data-i18n-ph="bedd.suppliers.name">' +
+        '<select class="q-input" data-supplier-country></select>' +
+        '<button type="button" class="supplier-remove">×</button>';
+      rowEl.querySelector('.supplier-remove').addEventListener('click', function () {
+        rowEl.remove();
+        renumberSuppliers();
+      });
+      supplierBox.appendChild(rowEl);
+      retranslate(rowEl);
+      labelSupplierRemove(rowEl);
+      fillSupplierCountries(rowEl.querySelector('select'));
+      renumberSuppliers();
+      return rowEl;
+    }
+    function labelSupplierRemove(scope) {
+      scope.querySelectorAll('.supplier-remove').forEach(function (b) {
+        b.setAttribute('aria-label', t('btn.remove'));
+        b.title = t('btn.remove');
+      });
+    }
+    addSupplierBtn.addEventListener('click', function () {
+      addSupplier().querySelector('[data-supplier-name]').focus();
+    });
+    function fillSupplierCountries(sel) {
+      const current = sel.value;
+      sel.innerHTML = '';
+      sel.appendChild(new Option(t('bedd.suppliers.country'), ''));
+      sel.appendChild(new Option(countryName('MX'), 'MX'));
+      window.COUNTRIES.sorted(lang()).forEach(function (code) {
+        if (code !== 'MX') sel.appendChild(new Option(countryName(code), code));
+      });
+      sel.value = current;
+    }
+    relabelers.push(function () {
+      supplierBox.querySelectorAll('select[data-supplier-country]').forEach(fillSupplierCountries);
+      labelSupplierRemove(supplierBox);
+    });
+    for (let i = 0; i < SUPPLIER_ROWS; i++) addSupplier();
+
+    // --- Q8 / Q9: country pickers behind a "yes"
+    const wirePicker = makeCountryPicker(document.getElementById('wire-countries'));
+    bindReveal('wires', document.getElementById('wire-countries-wrap'), function (v) { return v !== 'No'; }, wirePicker.clear);
+    const abroadPicker = makeCountryPicker(document.getElementById('abroad-countries'));
+    bindReveal('abroad', document.getElementById('abroad-countries-wrap'), function (v) { return v === 'Yes'; }, abroadPicker.clear);
+
+    // --- Q10: month grid behind a "yes"
+    const monthsBox = document.getElementById('months');
+    for (let m = 1; m <= 12; m++) {
+      const label = document.createElement('label');
+      label.innerHTML = '<input type="checkbox" name="month" value="' + m + '"><span></span>';
+      monthsBox.appendChild(label);
+    }
+    function renderMonths() {
+      const fmt = new Intl.DateTimeFormat(lang() === 'en' ? 'en' : 'es-MX', { month: 'long', timeZone: 'UTC' });
+      monthsBox.querySelectorAll('label').forEach(function (label, i) {
+        const n = fmt.format(new Date(Date.UTC(2024, i, 15)));
+        label.querySelector('span').textContent = n.charAt(0).toUpperCase() + n.slice(1);
+      });
+    }
+    relabelers.push(renderMonths);
+    renderMonths();
+    bindReveal('seasonal', document.getElementById('months-wrap'), function (v) { return v === 'Yes'; }, function () {
+      monthsBox.querySelectorAll('input').forEach(function (cb) { cb.checked = false; });
+    });
+
+    // --- Q11: UBO cards
+    const EXPERIENCE = [
+      ['Founded or actively managed a business carrying out the same activity', 'bedd.ubo.exp.1'],
+      ['Held a technical, professional or operational role in a business carrying out the same activity', 'bedd.ubo.exp.2'],
+      ['Managed sales, purchasing, distribution or customer relationships in this market', 'bedd.ubo.exp.3'],
+      ['Worked in a related part of the industry or provided professional services to businesses in this sector', 'bedd.ubo.exp.4'],
+      ['Invested in businesses in this sector without participating in their management or operations', 'bedd.ubo.exp.5'],
+      ['Has relevant education or training, but no practical experience in this activity or market', 'bedd.ubo.exp.6'],
+      ['Has no relevant experience, education or training in this activity or market', 'bedd.ubo.exp.7'],
+    ];
+    const EXPERIENCE_NONE = EXPERIENCE[6][0];
+    const FUNCTIONS = [
+      ['Sets business strategy or makes major decisions, such as approving budgets or appointing senior management', 'bedd.ubo.fn.1'],
+      ['Manages day-to-day business operations', 'bedd.ubo.fn.2'],
+      ['Selects or negotiates with customers, suppliers or business partners', 'bedd.ubo.fn.3'],
+      ["Personally performs or supervises the technical or professional activities needed to deliver the company's products or services", 'bedd.ubo.fn.4'],
+      ['Decides how company funds are used or approves significant payments', 'bedd.ubo.fn.5'],
+      ['Holds an ownership or investment interest without participating in business decisions or operations', 'bedd.ubo.fn.6'],
+      ['Other', 'bedd.ubo.fn.7'],
+    ];
+
+    const uboList = document.getElementById('ubo-list');
+    let uboSeq = 0;
+    function renumberUbos() {
+      const cards = uboList.querySelectorAll('.entity-card');
+      cards.forEach(function (card, i) {
+        card.querySelector('[data-ubo-num]').textContent = 'UBO #' + (i + 1);
+        card.querySelector('.btn-remove-card').hidden = cards.length === 1;
+      });
+    }
+    function addUbo() {
+      const id = 'ubo' + (++uboSeq);
+      const card = document.createElement('div');
+      card.className = 'entity-card entity-card-ubo-high';
+      const boxes = function (list, field) {
+        return list.map(function (o) {
+          return '<label><input type="checkbox" name="' + id + '_' + field + '" value="' + o[0] + '"><span class="option-label" data-i18n="' + o[1] + '"></span></label>';
+        }).join('');
+      };
+      card.innerHTML =
+        '<div class="entity-card-header"><h4 data-ubo-num></h4><button type="button" class="btn-remove-card" data-i18n="btn.remove"></button></div>' +
+        '<div class="fields">' +
+        '<label><span data-i18n="field.uboName"></span> <input type="text" data-ubo-name></label>' +
+        '<p class="ubo-subheading" data-i18n="bedd.ubo.exp.title"></p>' +
+        '<div class="options options-checkbox">' + boxes(EXPERIENCE, 'exp') + '</div>' +
+        '<p class="ubo-subheading" data-i18n="bedd.ubo.fn.title"></p>' +
+        '<div class="options options-checkbox">' + boxes(FUNCTIONS, 'fn') + '</div>' +
+        '<div class="conditional-field" data-fn-other hidden><input type="text" class="q-input" data-i18n-ph="bedd.ubo.fn.other.ph"></div>' +
+        '</div>';
+      uboList.appendChild(card);
+      retranslate(card);
+
+      // "No relevant experience" excludes every other experience answer, and vice versa.
+      card.querySelectorAll('input[name="' + id + '_exp"]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          if (!cb.checked) return;
+          card.querySelectorAll('input[name="' + id + '_exp"]').forEach(function (other) {
+            if (other !== cb && (cb.value === EXPERIENCE_NONE || other.value === EXPERIENCE_NONE)) other.checked = false;
+          });
+        });
+      });
+      const fnOther = card.querySelector('input[name="' + id + '_fn"][value="Other"]');
+      const fnOtherWrap = card.querySelector('[data-fn-other]');
+      fnOther.addEventListener('change', function () {
+        fnOtherWrap.hidden = !fnOther.checked;
+        if (!fnOther.checked) fnOtherWrap.querySelector('input').value = '';
+      });
+      card.querySelector('.btn-remove-card').addEventListener('click', function () { card.remove(); renumberUbos(); });
+      renumberUbos();
+    }
+    document.getElementById('add-ubo').addEventListener('click', addUbo);
+    addUbo();
+
+    // --- Collect + validate
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+    function radio(name) {
+      const el = form.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : '';
+    }
+    function checked(name, root) {
+      return Array.prototype.map.call((root || form).querySelectorAll('input[name="' + name + '"]:checked'), function (cb) { return cb.value; });
+    }
+    // "1,500.50" / "1500" -> "1500.50" / "1500"; anything else -> null
+    function parseAmount(s) {
+      const clean = String(s).replace(/[\s,$]/g, '');
+      return /^\d+(\.\d{1,2})?$/.test(clean) && Number(clean) > 0 ? clean : null;
+    }
+
+    function collect() {
+      const channels = checked('channel').map(function (c) {
+        return { channel: c, detail: form.querySelector('[data-detail-for="' + c + '"] input').value.trim() };
+      });
+      const suppliers = Array.prototype.map.call(supplierBox.querySelectorAll('.supplier-row'), function (r) {
+        return { name: r.querySelector('[data-supplier-name]').value.trim(), country: r.querySelector('[data-supplier-country]').value };
+      }).filter(function (s) { return s.name || s.country; });
+      const ubos = Array.prototype.map.call(uboList.querySelectorAll('.entity-card'), function (card) {
+        const nameOf = card.querySelector('input[type="checkbox"]').name.replace(/_exp$/, '');
+        return {
+          fullName: card.querySelector('[data-ubo-name]').value.trim(),
+          experience: checked(nameOf + '_exp', card),
+          functions: checked(nameOf + '_fn', card),
+          functionsOther: card.querySelector('[data-fn-other] input').value.trim(),
+        };
+      });
+      const wires = radio('wires');
+      const abroad = radio('abroad');
+      const seasonal = radio('seasonal');
+      return {
+        cashShare: radio('cashShare'),
+        averageTicket: parseAmount(val('averageTicket')),
+        channels: channels,
+        customers: { types: checked('customer'), other: val('customer-other-text') },
+        suppliers: suppliers,
+        wireTransfers: wires,
+        wireCountries: wires && wires !== 'No' ? wirePicker.values() : [],
+        operatesAbroad: abroad,
+        abroadCountries: abroad === 'Yes' ? abroadPicker.values() : [],
+        seasonal: seasonal,
+        seasonalMonths: seasonal === 'Yes' ? checked('month').map(Number) : [],
+        ubos: ubos,
+      };
+    }
+
+    function validate() {
+      const a = collect();
+      const errors = [];
+      if (!a.cashShare) errors.push(t('err.bedd.cash'));
+      if (!a.averageTicket) errors.push(t('err.bedd.ticket'));
+      if (!a.channels.length || a.channels.some(function (c) { return !c.detail; })) errors.push(t('err.bedd.channels'));
+      if (!a.customers.types.length || (a.customers.types.indexOf('Other') >= 0 && !a.customers.other)) errors.push(t('err.bedd.customers'));
+      if (!a.suppliers.length || a.suppliers.some(function (s) { return !s.name || !s.country; })) errors.push(t('err.bedd.suppliers'));
+      if (!a.wireTransfers || (a.wireTransfers !== 'No' && !a.wireCountries.length)) errors.push(t('err.bedd.wires'));
+      if (!a.operatesAbroad || (a.operatesAbroad === 'Yes' && !a.abroadCountries.length)) errors.push(t('err.bedd.abroad'));
+      if (!a.seasonal || (a.seasonal === 'Yes' && !a.seasonalMonths.length)) errors.push(t('err.bedd.season'));
+      const uboBad = a.ubos.some(function (u) {
+        return !u.fullName || !u.experience.length || !u.functions.length || (u.functions.indexOf('Other') >= 0 && !u.functionsOther);
+      });
+      if (uboBad) errors.push(t('err.bedd.ubo'));
+      return errors;
+    }
+
+    return { validate: validate, collect: collect };
+  };
+
+  const form = document.getElementById('survey-form');
+  if (form && form.dataset.surveyType === 'basic_edd') {
+    window.EDD.run(form, 'basic_edd', [window.EDD_PARTS.basic(form)], { oathErr: 'err.bedd.oath', pepErr: 'err.bedd.pep' });
+  }
+})();
+
+</script>
+<script>
+// Advanced EDD questionnaire ($1,000,000 – $10,000,000). Every document question
+// accepts several files: they accumulate across picks (so a client can add photos
+// one at a time) and each can be removed before submitting.
+//
+// The questions themselves are a "part" (see survey-edd-common.js), so the combined
+// Basic + Advanced page can reuse them; opts.qmap renumbers the error messages there.
+(function () {
+  const MAX_FILE_SIZE = 10 * 1024 * 1024;   // per file — the server enforces the same cap
+  const MAX_TOTAL_SIZE = 35 * 1024 * 1024;  // whole submission, after photo compression
+  // Photos are re-encoded before upload, so a large phone original is fine at pick
+  // time; the 10 MB cap is enforced on the compressed result instead.
+  const MAX_PHOTO_INTAKE = 40 * 1024 * 1024;
+  const MIN_PHOTOS = 3;
+
+  window.EDD_PARTS.advanced = function (form, opts) {
+    const qmap = (opts && opts.qmap) || null;
+    const t = window.EDD.t;
+    const retranslate = window.EDD.retranslate;
+    function te(key) { return window.EDD.renumber(t(key), qmap); }
+
+    // --- Multi-file buckets
+    function makeBucket(wrapId, maxFiles) {
+      const wrapEl = document.getElementById(wrapId);
+      const input = wrapEl.querySelector('input[type="file"]');
+      const listEl = wrapEl.querySelector('[data-file-list]');
+      const errEl = wrapEl.querySelector('[data-file-error]');
+      const bucket = { files: [], isImages: wrapEl.dataset.images === '1' };
+
+      function render() {
+        listEl.innerHTML = '';
+        bucket.files.forEach(function (f, idx) {
+          const li = document.createElement('li');
+          const name = document.createElement('span');
+          name.className = 'file-list-name';
+          name.textContent = f.name;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'file-list-remove';
+          rm.setAttribute('data-i18n', 'btn.removeFile');
+          rm.addEventListener('click', function () { bucket.files.splice(idx, 1); errEl.textContent = ''; render(); });
+          li.appendChild(name);
+          li.appendChild(rm);
+          listEl.appendChild(li);
+        });
+        retranslate(listEl);
+        wrapEl.classList.toggle('has-file', bucket.files.length > 0);
+      }
+
+      input.addEventListener('change', function () {
+        errEl.textContent = '';
+        const intakeCap = bucket.isImages ? MAX_PHOTO_INTAKE : MAX_FILE_SIZE;
+        Array.prototype.forEach.call(input.files || [], function (f) {
+          if (f.size > intakeCap) { errEl.textContent = t('file.tooBig'); return; }
+          if (bucket.files.length >= maxFiles) { errEl.textContent = t('file.tooMany'); return; }
+          const dup = bucket.files.some(function (g) { return g.name === f.name && g.size === f.size && g.lastModified === f.lastModified; });
+          if (!dup) bucket.files.push(f);
+        });
+        input.value = ''; // so picking the same file again (after removing it) still fires
+        render();
+      });
+
+      bucket.clear = function () { bucket.files = []; errEl.textContent = ''; render(); };
+      return bucket;
+    }
+
+    const buckets = {
+      licenses: makeBucket('licenses-wrap', 10),
+      padron: makeBucket('padron-wrap', 10),
+      vaNotices: makeBucket('notices-wrap', 10),
+      taxReturn: makeBucket('tax-wrap', 10),
+      photos: makeBucket('photos-wrap', 15),
+    };
+
+    // --- Q3: "no license required" hides the description + uploads
+    const licensesNone = document.getElementById('licenses-none');
+    const licensesDetails = document.getElementById('licenses-details');
+    function updateLicenses() {
+      licensesDetails.hidden = licensesNone.checked;
+      if (licensesNone.checked) {
+        document.getElementById('licenses-text').value = '';
+        buckets.licenses.clear();
+      }
+    }
+    licensesNone.addEventListener('change', updateLicenses);
+    updateLicenses();
+
+    // --- Q4: "no Padrón registration required" swaps the upload for an explanation
+    // and hides Q4.1 — notices only exist for companies registered in the Padrón.
+    const padronNone = document.getElementById('padron-none');
+    const padronWrap = document.getElementById('padron-wrap');
+    const padronWhyWrap = document.getElementById('padron-why-wrap');
+    const noticesBlock = document.getElementById('block-notices');
+    function updatePadron() {
+      const none = padronNone.checked;
+      padronWrap.hidden = none;
+      padronWhyWrap.hidden = !none;
+      noticesBlock.hidden = none;
+      if (none) {
+        buckets.padron.clear();
+        buckets.vaNotices.clear();
+      } else {
+        document.getElementById('padron-why').value = '';
+      }
+    }
+    padronNone.addEventListener('change', updatePadron);
+    updatePadron();
+
+    // --- Q5: a recently incorporated company has no annual return yet; it attaches
+    // its monthly ISR/IVA returns (or financial statements) instead. Files picked for
+    // one case are dropped on switching, so they cannot end up mislabelled.
+    const taxNotFiled = document.getElementById('tax-not-filed');
+    function updateTax() {
+      document.getElementById('tax-hint').hidden = taxNotFiled.checked;
+      document.getElementById('tax-sub-hint').hidden = !taxNotFiled.checked;
+    }
+    taxNotFiled.addEventListener('change', function () { buckets.taxReturn.clear(); updateTax(); });
+    updateTax();
+
+    // --- Photo compression: phone photos are several MB each; re-encode to a
+    // 2000px JPEG. createImageBitmap decodes the Blob directly, so no blob: URL is
+    // needed (the CSP only allows 'self' and data: images). Anything that cannot be
+    // decoded here (e.g. HEIC outside Safari) is sent as-is.
+    function compressImage(file) {
+      if (typeof createImageBitmap !== 'function' || !/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+        return Promise.resolve(file);
+      }
+      return createImageBitmap(file).then(function (bmp) {
+        const MAX = 2000;
+        const scale = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale);
+        c.height = Math.round(bmp.height * scale);
+        const cx = c.getContext('2d');
+        cx.fillStyle = '#fff'; // PNG transparency -> white, JPEG has no alpha
+        cx.fillRect(0, 0, c.width, c.height);
+        cx.drawImage(bmp, 0, 0, c.width, c.height);
+        return new Promise(function (resolve) {
+          c.toBlob(function (blob) {
+            if (!blob || blob.size >= file.size) return resolve(file);
+            resolve(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.85);
+        });
+      }).catch(function () { return file; });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const dataUrl = reader.result;
+          const base64 = dataUrl.indexOf(',') >= 0 ? dataUrl.split(',')[1] : dataUrl;
+          resolve({ fileName: file.name, fileBase64: base64, mimeType: file.type || 'application/octet-stream' });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function val(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function validate() {
+      const errors = [];
+      if (!licensesNone.checked && (!val('licenses-text') || !buckets.licenses.files.length)) {
+        errors.push(te('err.edd.licenses'));
+      }
+      if (padronNone.checked) {
+        if (!val('padron-why')) errors.push(te('err.edd.padronWhy'));
+      } else {
+        if (!buckets.padron.files.length) errors.push(te('err.edd.padron'));
+        if (!buckets.vaNotices.files.length) errors.push(te('err.edd.notices'));
+      }
+      if (!buckets.taxReturn.files.length) errors.push(te(taxNotFiled.checked ? 'err.edd.taxSub' : 'err.edd.tax'));
+      if (buckets.photos.files.length < MIN_PHOTOS) errors.push(te('err.edd.photos'));
+      return errors;
+    }
+
+    // Compresses photos, checks the sizes, then reads every file as base64.
+    function collect() {
+      const keys = Object.keys(buckets);
+      // Compress photos first, then check the total before reading anything into memory.
+      return Promise.all(keys.map(function (k) {
+        const b = buckets[k];
+        return Promise.all(b.files.map(function (f) { return b.isImages ? compressImage(f) : Promise.resolve(f); }));
+      })).then(function (prepared) {
+        const oversized = prepared.some(function (list) { return list.some(function (f) { return f.size > MAX_FILE_SIZE; }); });
+        if (oversized) {
+          const err = new Error('file too big');
+          err.userMessage = te('err.edd.photoBig');
+          throw err;
+        }
+        const total = prepared.reduce(function (sum, list) {
+          return sum + list.reduce(function (s, f) { return s + f.size; }, 0);
+        }, 0);
+        if (total > MAX_TOTAL_SIZE) {
+          const err = new Error('too big');
+          err.userMessage = t('err.edd.total');
+          throw err;
+        }
+        // Read every group in its original order so the payload is deterministic.
+        return Promise.all(prepared.map(function (list) { return Promise.all(list.map(readFileAsBase64)); }));
+      }).then(function (read) {
+        const files = {};
+        keys.forEach(function (k, i) { files[k] = read[i]; });
+        const padronNotRequired = padronNone.checked;
+        return {
+          licenses: { notRequired: licensesNone.checked, description: val('licenses-text'), files: files.licenses },
+          padron: { notRequired: padronNotRequired, explanation: val('padron-why'), files: files.padron },
+          vaNotices: padronNotRequired ? null : { files: files.vaNotices },
+          taxReturn: { notFiledYet: taxNotFiled.checked, files: files.taxReturn },
+          photos: { files: files.photos },
+        };
+      });
+    }
+
+    return { validate: validate, collect: collect };
+  };
+
+  const form = document.getElementById('survey-form');
+  if (form && form.dataset.surveyType === 'advanced_edd') {
+    window.EDD.run(form, 'advanced_edd', [window.EDD_PARTS.advanced(form)], { oathErr: 'err.edd.oath', pepErr: 'err.edd.pep' });
+  }
+})();
+
+</script>
+<script>
+// Combined Basic + Advanced EDD questionnaire: Basic questions keep their numbers
+// (1–11); the Advanced document questions follow as 12–15 and the declarations
+// become 16–17, so error messages from those parts are renumbered to match.
+(function () {
+  const form = document.getElementById('survey-form');
+  if (!form || form.dataset.surveyType !== 'full_edd') return;
+
+  const ADVANCED_QMAP = { '3': '12', '4': '13', '4.1': '13.1', '5': '14', '6': '15' };
+  const DECLARATION_QMAP = { '12': '16', '13': '17' };
+
+  window.EDD.run(form, 'full_edd', [
+    window.EDD_PARTS.basic(form),
+    window.EDD_PARTS.advanced(form, { qmap: ADVANCED_QMAP }),
+  ], { oathErr: 'err.bedd.oath', pepErr: 'err.bedd.pep', declMap: DECLARATION_QMAP });
+})();
+
+</script>
+          </body>
+</html>
