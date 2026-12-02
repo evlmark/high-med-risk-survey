@@ -234,9 +234,24 @@ function surveySheet_(tabName) {
   return book.getSheetByName(tabName) || book.insertSheet(tabName);
 }
 
-// Run once from the editor to see where responses go.
-function showLinks() {
-  Logger.log('Folder: ' + rootFolder_().getUrl());
-  var id = PropertiesService.getScriptProperties().getProperty('spreadsheetId');
-  Logger.log('Spreadsheet: ' + (id ? SpreadsheetApp.openById(id).getUrl() : 'created with the first response'));
+// Run from the editor: makes the folder and the spreadsheet (a tab per
+// questionnaire) before the first response and logs where they are.
+function setup() {
+  var folder = rootFolder_();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    Object.keys(SURVEYS).forEach(function (type) {
+      childFolder_(folder, SURVEYS[type]);
+      var sheet = surveySheet_(SURVEYS[type]);
+      if (!sheet.getLastColumn()) {
+        sheet.getRange(1, 1, 1, 4).setValues([['Fecha', 'Idioma', 'Carpeta de documentos', 'JSON']]).setFontWeight('bold');
+        sheet.setFrozenRows(1);
+      }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+  var book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('spreadsheetId'));
+  Logger.log('Folder: ' + folder.getUrl() + '\nSpreadsheet: ' + book.getUrl());
 }
