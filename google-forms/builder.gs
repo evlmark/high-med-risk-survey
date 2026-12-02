@@ -1,25 +1,41 @@
 // Creates the Basic EDD and Advanced EDD Google Forms (ES + EN) from SPEC below.
 //
 // How to run:
-//   1. Advanced EDD needs file upload questions, which Apps Script cannot create.
-//      Make a blank Google Form with ONE question of type "File upload"
-//      (required, any file type, up to 10 files, 10 MB per file) and put its ID
-//      (from the URL: /forms/d/<ID>/edit) into TEMPLATE_FORM_ID. The script copies
-//      that form and clones the upload question wherever a document is needed.
-//   2. Run createEddForms(). It makes a Drive folder with 4 forms and 2 response
-//      spreadsheets (ES and EN of each questionnaire answer into the same sheet,
-//      on separate tabs) and logs every link.
+//   1. Advanced EDD needs file upload questions, which Apps Script can neither
+//      create nor duplicate (it can only rename and move them). Make a blank Google
+//      Form with 6 questions of type "File upload" (required, any file type, up to
+//      10 files, 10 MB per file; the editor's Duplicate button is quickest) and put
+//      its ID (from the URL: /forms/d/<ID>/edit) into TEMPLATE_FORM_ID. The script
+//      copies that form and moves one upload question to each place a document is
+//      needed.
+//   2. Run createEddForms() for both questionnaires, or createEddForms('basic') /
+//      createEddForms('advanced') for one. It fills the Drive folder FOLDER_NAME
+//      (made if missing) with the forms and one response spreadsheet per
+//      questionnaire (its ES and EN forms answer on separate tabs), replacing
+//      earlier files of the same name, and logs every link.
 
 var TEMPLATE_FORM_ID = 'PASTE_TEMPLATE_FORM_ID_HERE';
 var FOLDER_NAME = 'Plata EDD — Google Forms';
 
-function createEddForms() {
-  var needsTemplate = SPEC.some(function (s) { return s.forms.some(function (f) { return f.needsUpload; }); });
-  if (needsTemplate) checkTemplate();
+function createEddForms(only) {
+  var surveys = SPEC.filter(function (s) { return !only || s.key === only; });
+  if (!surveys.length) throw new Error('Unknown questionnaire: ' + only);
+  var uploadsNeeded = 0;
+  surveys.forEach(function (s) {
+    s.forms.forEach(function (f) {
+      var n = f.items.filter(function (it) { return it.type === 'upload'; }).length;
+      if (n > uploadsNeeded) uploadsNeeded = n;
+    });
+  });
+  if (uploadsNeeded) checkTemplate(uploadsNeeded);
 
-  var folder = DriveApp.createFolder(FOLDER_NAME);
+  var found = DriveApp.getFoldersByName(FOLDER_NAME);
+  var folder = found.hasNext() ? found.next() : DriveApp.createFolder(FOLDER_NAME);
   var log = ['Folder: ' + folder.getUrl()];
-  SPEC.forEach(function (survey) {
+  surveys.forEach(function (survey) {
+    // A rerun replaces what an earlier (possibly failed) run left behind.
+    trashByName(folder, survey.sheetName);
+    survey.forms.forEach(function (f) { trashByName(folder, f.fileName); });
     var ss = SpreadsheetApp.create(survey.sheetName);
     DriveApp.getFileById(ss.getId()).moveTo(folder);
     survey.forms.forEach(function (spec) {
@@ -33,22 +49,30 @@ function createEddForms() {
   Logger.log(log.join('\n'));
 }
 
-// Fails early, with a readable message, if the upload template is missing or wrong.
-function checkTemplate() {
+// Fails early, with a readable message, if the upload template is missing or short.
+function checkTemplate(needed) {
   if (!TEMPLATE_FORM_ID || TEMPLATE_FORM_ID.indexOf('PASTE') === 0) {
-    throw new Error('Set TEMPLATE_FORM_ID to a form that has one "File upload" question.');
+    throw new Error('Set TEMPLATE_FORM_ID to a form with ' + needed + ' "File upload" questions.');
   }
   var uploads = FormApp.openById(TEMPLATE_FORM_ID).getItems(FormApp.ItemType.FILE_UPLOAD);
-  if (uploads.length !== 1) throw new Error('The template form must have exactly one "File upload" question.');
+  if (uploads.length < needed) {
+    throw new Error('The template form has ' + uploads.length + ' "File upload" questions; it needs ' + needed + '.');
+  }
+}
+
+// Moves files with this exact name in the folder to the Drive trash (recoverable).
+function trashByName(folder, name) {
+  var files = folder.getFilesByName(name);
+  while (files.hasNext()) files.next().setTrashed(true);
 }
 
 function buildForm(spec, folder) {
   var form;
-  var uploadTemplate = null;
+  var uploadPool = [];
   if (spec.needsUpload) {
     var copy = DriveApp.getFileById(TEMPLATE_FORM_ID).makeCopy(spec.fileName, folder);
     form = FormApp.openById(copy.getId());
-    uploadTemplate = form.getItems(FormApp.ItemType.FILE_UPLOAD)[0];
+    uploadPool = form.getItems(FormApp.ItemType.FILE_UPLOAD);
   } else {
     form = FormApp.create(spec.fileName);
     DriveApp.getFileById(form.getId()).moveTo(folder);
@@ -108,11 +132,14 @@ function buildForm(spec, folder) {
         item = form.addListItem().setChoiceValues(it.choices);
         break;
       case 'upload':
-        // Apps Script cannot create upload questions; clone the template's one
-        // (duplicate() appends to the end, keeping its file limits and "required").
-        item = uploadTemplate.duplicate();
+        // Apps Script cannot create or duplicate upload questions, but it can rename
+        // and move one: take the next template question (it keeps its file limits
+        // and "required") and move it to the end, where the form is being built.
+        if (!uploadPool.length) throw new Error('Not enough upload questions in the template for ' + spec.fileName);
+        item = uploadPool.shift();
+        form.moveItem(item, form.getItems().length - 1);
         item.setTitle(it.title);
-        if (it.help) item.setHelpText(it.help);
+        item.setHelpText(it.help || '');
         return;
       default:
         throw new Error('Unknown item type: ' + it.type);
@@ -136,7 +163,7 @@ function buildForm(spec, folder) {
     pair[0].setGoToPage(target);
   });
 
-  if (uploadTemplate) form.deleteItem(uploadTemplate);
+  uploadPool.forEach(function (u) { form.deleteItem(u); }); // template had spares
   return form;
 }
 
