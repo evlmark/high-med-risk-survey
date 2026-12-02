@@ -13,6 +13,12 @@
 //      (made if missing) with the forms and one response spreadsheet per
 //      questionnaire (its ES and EN forms answer on separate tabs), replacing
 //      earlier files of the same name, and logs every link.
+//   3. Open each new Advanced EDD form in the editor once (by hand: Apps Script has
+//      no API for either step). A copied form loses its upload folder, so click
+//      "Restore" in the "Missing File Upload folders" dialog; until then the form
+//      shows as closed. Then, in Settings → Responses → File upload, raise "Total
+//      size limit for all uploaded files" from 1 GB to 10 GB: a single response
+//      can reach 600 MB.
 
 var TEMPLATE_FORM_ID = 'PASTE_TEMPLATE_FORM_ID_HERE';
 var FOLDER_NAME = 'Plata EDD — Google Forms';
