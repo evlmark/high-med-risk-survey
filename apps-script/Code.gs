@@ -31,7 +31,7 @@ var TIME_ZONE = 'America/Mexico_City';
 // Who gets an email for every new response ([] = nobody).
 var NOTIFY_EMAILS = ['mark.evlampiev@dif.tech'];
 // The admin deployment's /exec URL, linked from that email ('' = no link).
-var ADMIN_URL = '';
+var ADMIN_URL = 'https://script.google.com/a/macros/dif.tech/s/AKfycbyMAVdYZYYogfZXiu_W5Lcw5yONS7Bh6gu8b-hKJy5OIBXmhS77d8ki5cIPnhqwRK3NMw/exec';
 var ADMIN_DOMAINS = ['dif.tech', 'bancoplata.mx'];
 
 var PAGES = {
