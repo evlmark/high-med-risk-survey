@@ -1,0 +1,2408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EDD Admin</title>
+  <base target="_blank">
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #333;
+  background: #f5f5f5;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  background: #fff;
+  min-height: 100vh;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 40px 40px 64px;
+    margin: 24px auto;
+    min-height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.header {
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.header-desc {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: #666;
+}
+
+.main-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.main-link {
+  display: block;
+  padding: 16px 20px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #1a1a1a;
+  background: #f5f5f5;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.main-link:hover {
+  background: #eee;
+  border-color: #3A4E99;
+  color: #3A4E99;
+}
+
+.survey-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.question-block {
+  padding: 0;
+}
+
+.question-block.hidden {
+  display: none !important;
+}
+
+.question-title {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* Red asterisk on mandatory questions. Rendered via ::after so it survives the
+   i18n pass, which overwrites the element's textContent on every language switch. */
+.question-title.required::after {
+  content: " *";
+  color: #d64545;
+  font-weight: 700;
+}
+
+.question-hint {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.jurisdictions-list-details {
+  margin: 8px 0 12px;
+  font-size: 0.9rem;
+}
+
+.jurisdictions-list-summary {
+  display: inline-block;
+  padding: 6px 14px;
+  font-weight: 500;
+  color: #3A4E99;
+  background: transparent;
+  border: 1px solid #3A4E99;
+  border-radius: 6px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s, color 0.2s;
+}
+
+.jurisdictions-list-summary::-webkit-details-marker {
+  display: none;
+}
+
+.jurisdictions-list-summary:hover {
+  background: #3A4E99;
+  color: #fff;
+}
+
+.jurisdictions-list {
+  margin-top: 10px;
+  padding: 12px 14px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  color: #555;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  line-height: 1.6;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+/* Fixed size for Safari/Chrome so radio/checkbox don't shift when selected */
+.options input[type="checkbox"],
+.options input[type="radio"] {
+  flex: 0 0 20px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  padding: 0;
+  accent-color: #3A4E99;
+}
+
+/* Text part of option: flex so it doesn't push the input */
+.options .option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Options disabled while "None of the above" is selected */
+.options label.option-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.options-long label {
+  align-items: flex-start;
+}
+
+.options-long input {
+  margin-top: 4px;
+}
+
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  resize: vertical;
+  min-height: 120px;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #3A4E99;
+  box-shadow: 0 0 0 3px rgba(58, 78, 153, 0.15);
+}
+
+.add-entity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.btn {
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.btn-primary {
+  background: #3A4E99;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #2E3E7A;
+}
+
+.btn-secondary {
+  background: #f0f0f0;
+  color: #333;
+  border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+  background: #e5e5e5;
+}
+
+.entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.entity-card {
+  padding: 16px;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.entity-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.entity-card-header h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.btn-remove-card {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  color: #c62828;
+  background: transparent;
+  border: 1px solid #ef9a9a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-remove-card:hover {
+  background: #ffebee;
+}
+
+.entity-card .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.entity-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+}
+
+.entity-card input[type="text"] {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.entity-card input:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.entity-card-upload-title {
+  margin: 12px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+/* The dashed drop-zone is shared by uploads inside entity cards and the
+   standalone document questions on the registered-company surveys. */
+.file-upload-wrap {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  background: #fafafa;
+}
+
+.file-upload-wrap.has-file {
+  border-color: #2e7d32;
+  background: #f1f8e9;
+}
+
+.file-upload-wrap input[type="file"],
+.entity-card input[type="file"] {
+  font-size: 0.9rem;
+}
+
+.entity-card .file-name {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.entity-card .file-error {
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: #c62828;
+}
+
+.form-actions {
+  margin-top: 16px;
+  padding-top: 24px;
+  border-top: 1px solid #eee;
+}
+
+.form-actions .btn-primary {
+  min-width: 140px;
+}
+
+.error-message {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: #c62828;
+}
+
+/* Results page */
+.results-page .page {
+  max-width: 900px;
+}
+
+.results-table-wrap {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.results-table th,
+.results-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+
+.results-table th {
+  font-weight: 600;
+  color: #444;
+  width: 38%;
+  background: #f9f9f9;
+}
+
+.results-table td {
+  color: #333;
+}
+
+.results-table tr:hover td {
+  background: #fafafa;
+}
+
+.download-link {
+  display: inline-block;
+  margin-right: 12px;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  background: #3A4E99;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.download-link:hover {
+  background: #2E3E7A;
+  color: #fff;
+}
+
+.no-data {
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+}
+
+.no-data a {
+  color: #3A4E99;
+  font-weight: 500;
+}
+
+.list-item {
+  margin-bottom: 6px;
+}
+
+.list-item:last-child {
+  margin-bottom: 0;
+}
+
+/* Signature */
+.signature-block {
+  display: block;
+  width: 100%;
+}
+
+.signature-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 12px;
+}
+
+#signature-canvas {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: 180px;
+  border: 1px solid #333;
+  border-radius: 8px;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.signature-placeholder {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  pointer-events: none;
+  color: #999;
+  font-size: 0.95rem;
+}
+
+.btn-remove-signature {
+  display: block;
+  margin-top: 12px;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.signature-image {
+  max-width: 320px;
+  height: auto;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+}
+
+/* "Documents attached to the company's case" toggle in the detail view. */
+.docs-attached-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #f4f6fb;
+  border: 1px solid #d9deea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.docs-attached-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.docs-attached-status {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+/* Advanced EDD: "not required" opt-out checkbox above a document question. */
+.opt-out {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 0 14px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: #333;
+  background: #f4f6fb;
+  border: 1px solid #d9deea;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.opt-out input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex: none;
+  cursor: pointer;
+}
+
+.field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.field-block textarea,
+#padron-why {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.question-hint ul {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+
+/* Files accumulated in a multi-file drop-zone, each removable. */
+.file-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  text-align: left;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+}
+
+.file-list li + li {
+  margin-top: 6px;
+}
+
+.file-list-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-list-remove {
+  flex: none;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.8rem;
+  color: #b23;
+  background: transparent;
+  border: 1px solid #e6b8b8;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Admin: Advanced EDD photo thumbnails. */
+.edd-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.edd-thumb img {
+  display: block;
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+/* Shown when the admin tab outlived a deploy. */
+.update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: #fff6db;
+  border: 1px solid #f0d68a;
+  border-radius: 8px;
+}
+
+/* Deep-search box + hint in the admin list. */
+.admin-search {
+  flex: 1 1 240px;
+  min-width: 180px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.admin-search:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.admin-hint {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  color: #556;
+}
+
+/* Company name + copy icon in the list. */
+.company-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.company-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  color: #888;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  color: #3A4E99;
+  background: #eef0f4;
+}
+
+.copy-btn.copied {
+  color: #2e7d32;
+}
+
+/* "Docs attached" toggle in the list — clickable directly from the row. */
+.docs-cell {
+  text-align: center;
+}
+
+.docs-check {
+  display: inline-flex;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.docs-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* File size + duplicate marker shown next to a download link in the admin. */
+.file-meta {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.file-dup {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #b23;
+  background: #fdecec;
+  border-radius: 999px;
+}
+
+/* Full-width heading row inside the admin detail table (e.g. "UBO #1: NAME"). */
+.results-table tr.detail-subhead td {
+  background: #eef0f4;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.ubo-result-block {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.ubo-result-block:last-child {
+  border-bottom: 0;
+}
+
+.conditional-field {
+  margin-top: 8px;
+}
+
+/* UBO subheadings and radio alignment (High Risk Q6) */
+.ubo-subheading {
+  margin: 16px 0 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.entity-card-ubo-high .ubo-subheading:first-of-type {
+  margin-top: 0;
+}
+
+.entity-card-ubo-high .options-radio,
+.entity-card-ubo-high .options-checkbox {
+  margin-top: 4px;
+}
+
+.entity-card-ubo-high .options-radio label,
+.entity-card-ubo-high .options-checkbox label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding-left: 0;
+  min-height: 24px;
+  cursor: pointer;
+}
+
+/* Safari: fixed size so radio/checkbox don't shift */
+.entity-card-ubo-high .options-radio input[type="radio"],
+.entity-card-ubo-high .options-checkbox input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  accent-color: #3A4E99;
+}
+
+.entity-card-ubo-high .option-label {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Logo ---- */
+.logo {
+  display: block;
+  height: 34px;
+  width: auto;
+  margin-bottom: 20px;
+}
+
+/* ---- Header row + language toggle ---- */
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lang-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lang-toggle button {
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lang-toggle button + button {
+  border-left: 1px solid #e5e5e5;
+}
+
+.lang-toggle button.active {
+  background: #3A4E99;
+  color: #fff;
+}
+
+/* ---- Top-level text/email inputs (Q1 legal rep, Q2 email) ---- */
+.q-input {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.q-input:focus {
+  outline: none;
+  border-color: #3A4E99;
+  box-shadow: 0 0 0 3px rgba(58, 78, 153, 0.15);
+}
+
+/* ---- Success screen ---- */
+.success-screen {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.success-check {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.success-message {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+/* ---- Admin ---- */
+.admin-page .page,
+.admin-page {
+  /* Use most of the screen so the whole submissions table — including the
+     "Docs attached" checkbox column — fits without horizontal scrolling. */
+  max-width: min(1600px, 96vw);
+}
+
+/* Compact the list table and give each column a sensible share of the width so
+   the whole thing — including the "Docs attached" checkbox — fits on screen
+   without horizontal scrolling, and rows stay short. */
+.admin-table {
+  table-layout: fixed;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  box-sizing: border-box;
+}
+
+.admin-table th:nth-child(1), .admin-table td:nth-child(1) { width: 48px; }              /* ID */
+.admin-table th:nth-child(2), .admin-table td:nth-child(2) { width: 172px; white-space: nowrap; } /* Date */
+.admin-table th:nth-child(3), .admin-table td:nth-child(3) { width: 100px; }             /* Type */
+/* Company (4), Legal representative (5) and Email (6) share the rest. */
+.admin-table td:nth-child(6) { overflow-wrap: anywhere; }                                 /* Email can break long addresses */
+.admin-table th:nth-child(7), .admin-table td:nth-child(7) { width: 104px; }             /* Docs attached */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 360px;
+}
+
+.login-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #444;
+}
+
+.login-label input {
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.login-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#google-signin { min-height: 44px; }
+
+.login-google-user {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #222;
+}
+
+.login-link {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #3A4E99;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-user-email {
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.login-label input:focus {
+  outline: none;
+  border-color: #3A4E99;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.admin-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #555;
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: #3A4E99;
+  color: #fff;
+  border-color: #3A4E99;
+}
+
+.admin-table .list-row {
+  cursor: pointer;
+}
+
+.admin-table .list-row:hover td {
+  background: #eef0fa;
+}
+
+.detail-meta {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #f9f9f9;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.muted {
+  color: #999;
+}
+
+.answer-pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+}
+
+.admin-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: #666;
+}
+
+/* Standalone drop-zones (outside entity cards) stack their generic label above
+   the file input, same as the uploads inside UBO cards. */
+.file-upload-wrap label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+}
+
+/* Center the native file control itself so "Choose File / no file selected"
+   sits in the middle of the drop-zone rather than shrinking to the left. */
+.file-upload-wrap input[type="file"] {
+  display: block;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Live word counter under the UBO expertise / responsibilities fields. */
+.word-count {
+  font-size: 0.8rem;
+  color: #888;
+}
+
+.word-count-bad {
+  color: #d64545;
+  font-weight: 600;
+}
+
+/* Small pill next to a question title, e.g. "Optional". */
+.q-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #556;
+  background: #eef0f4;
+  border-radius: 999px;
+  vertical-align: 3px;
+  white-space: nowrap;
+}
+
+/* "Specify" fields outside entity cards: label above a full-width input,
+   matching how the same field looks inside the High Risk UBO cards. */
+.conditional-field label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Inline help link inside a question hint (e.g. the SAT instructions link). */
+.external-link {
+  color: #3A4E99;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.external-link:hover {
+  text-decoration: none;
+}
+
+/* ---- Basic EDD ---- */
+.money-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+.money-input .q-input { flex: 1; min-width: 0; }
+.money-prefix,
+.money-suffix { color: #555; font-size: 0.95rem; }
+
+.supplier-rows { display: flex; flex-direction: column; gap: 10px; }
+.supplier-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 3fr) minmax(0, 2fr) 32px;
+  gap: 8px;
+  align-items: center;
+}
+.supplier-num { color: #555; font-weight: 600; }
+.supplier-remove {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: #c62828;
+  background: transparent;
+  border: 1px solid #ef9a9a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.supplier-remove:hover { background: #ffebee; }
+.supplier-remove[hidden] { visibility: hidden; display: block; }
+#suppliers + .add-entity-actions { margin-top: 12px; }
+#suppliers + .add-entity-actions [hidden] { display: none; }
+@media (max-width: 560px) {
+  .supplier-row { grid-template-columns: 24px minmax(0, 1fr) 32px; }
+  .supplier-row select { grid-column: 2; }
+  .supplier-row .supplier-remove { grid-column: 3; grid-row: 1; }
+}
+
+.country-picker { display: flex; flex-direction: column; gap: 8px; }
+.country-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.country-chips:empty { display: none; }
+.country-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 10px;
+  font-size: 0.85rem;
+  color: #1f2d5c;
+  background: #e8ecf7;
+  border-radius: 14px;
+}
+.country-chip button {
+  border: 0;
+  background: none;
+  color: #3A4E99;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.country-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.conditional-field .country-list label,
+.conditional-field .month-grid label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.country-list label[hidden] { display: none; }
+.country-list input,
+.month-grid input { width: 18px; height: 18px; flex: none; accent-color: #3A4E99; }
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 2px 12px;
+}
+
+#channels .conditional-field { margin: -2px 0 4px 30px; }
+#ubo-list + .add-entity-actions { margin-top: 12px; }
+.btn-remove-card[hidden] { display: none; }
+
+#logout-btn, #login-view { display: none !important; }
+.admin-table th:nth-child(6), .admin-table td:nth-child(6) { display: none; }
+.is-busy { opacity: .65; pointer-events: none; }
+</style>
+</head>
+<body>
+  <div class="page admin-page">
+    <header class="header">
+      <img class="logo" src="data:image/png;base64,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" alt="Plata Negocios">
+      <div class="header-top">
+        <h1>EDD Admin</h1>
+        <div class="admin-user">
+          <span class="admin-user-email" id="admin-user-email" hidden></span>
+          <button type="button" class="btn btn-secondary" id="logout-btn" hidden>Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Login view -->
+    <div id="login-view" hidden>
+      <form id="login-form" class="login-form">
+        <div class="login-step">
+          <span class="login-label">1. Corporate Google account <span id="login-domains"></span></span>
+          <div id="google-signin"></div>
+          <p class="login-google-user" id="google-user" hidden>
+            <span id="google-email"></span>
+            <button type="button" class="login-link" id="google-switch">Use another account</button>
+          </p>
+        </div>
+        <label class="login-label">2. Admin password
+          <input type="password" id="admin-password" autocomplete="current-password" required>
+        </label>
+        <button type="submit" class="btn btn-primary">Log in</button>
+        <p class="error-message" id="login-error" hidden></p>
+      </form>
+    </div>
+
+    <!-- Main view -->
+    <div id="main-view" hidden>
+      <!-- List -->
+      <div id="list-view">
+        <div class="admin-toolbar">
+          <div class="admin-filters">
+            <button type="button" class="filter-btn active" data-filter="">All</button>
+            <button type="button" class="filter-btn" data-filter="basic_edd">Basic EDD</button>
+            <button type="button" class="filter-btn" data-filter="advanced_edd">Advanced EDD</button>
+            <button type="button" class="filter-btn" data-filter="full_edd">Basic + Advanced EDD</button>
+          </div>
+          <input type="search" id="search-input" class="admin-search" placeholder="Search company anywhere in answers…" autocomplete="off">
+          <a class="btn btn-secondary" id="export-link" href="/api/admin/submissions/export.csv">Export CSV</a>
+          <button type="button" class="btn btn-secondary" id="refresh-btn">Refresh</button>
+        </div>
+        <p class="admin-hint" id="search-hint" hidden></p>
+        <p class="admin-empty" id="list-empty" hidden>No submissions yet.</p>
+        <div class="results-table-wrap">
+          <table class="results-table admin-table" id="list-table" hidden>
+            <thead>
+              <tr><th>ID</th><th>Date</th><th>Type</th><th>Company</th><th>Legal representative</th><th>Email</th><th>Docs attached</th></tr>
+            </thead>
+            <tbody id="list-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detail -->
+      <div id="detail-view" hidden>
+        <div class="admin-toolbar">
+          <button type="button" class="btn btn-secondary" id="back-btn">← Back to list</button>
+          <a class="btn btn-primary" id="pdf-link" href="#" target="_blank" rel="noopener">Download PDF</a>
+          <button type="button" class="btn btn-primary" id="zip-btn">Download all (ZIP)</button>
+        </div>
+        <div id="detail-meta" class="detail-meta"></div>
+        <label class="docs-attached-toggle">
+          <input type="checkbox" id="docs-attached-cb">
+          <span>Documents attached to the company's case</span>
+          <span class="docs-attached-status" id="docs-attached-status" hidden>Saved</span>
+        </label>
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <tbody id="detail-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+// ISO 3166-1 alpha-2 country codes plus localized names. Answers store the code;
+// the browser's Intl.DisplayNames turns it into "Estados Unidos" / "United States",
+// so no translated country table has to be maintained here.
+(function () {
+  var CODES = (
+    'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ' +
+    ' ' +
+    'BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR' +
+    ' ' +
+    'CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR' +
+    ' ' +
+    'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU' +
+    ' ' +
+    'ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ' +
+    ' ' +
+    'LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ' +
+    ' ' +
+    'MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF' +
+    ' ' +
+    'PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI' +
+    ' ' +
+    'SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR' +
+    ' ' +
+    'TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'
+  ).split(' ');
+
+  var cache = {};
+  function name(code, lang) {
+    lang = lang === 'en' ? 'en' : 'es';
+    if (!cache[lang]) {
+      try { cache[lang] = new Intl.DisplayNames([lang === 'es' ? 'es-MX' : 'en'], { type: 'region' }); } catch (e) { cache[lang] = null; }
+    }
+    var n = cache[lang] ? cache[lang].of(code) : null;
+    return n || code;
+  }
+
+  // Codes sorted by their name in the given language.
+  function sorted(lang) {
+    var collator = new Intl.Collator(lang === 'en' ? 'en' : 'es');
+    return CODES.slice().sort(function (a, b) { return collator.compare(name(a, lang), name(b, lang)); });
+  }
+
+  var api = { codes: CODES, name: name, sorted: sorted };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else window.COUNTRIES = api;
+})();
+
+</script>
+<script>
+// Runs in the Apps Script admin page before the website's admin.js (unchanged apart
+// from file links, see build.js). It answers admin.js's /api/admin/* requests with
+// google.script.run calls to Code.gs, turns the PDF and CSV links into downloads,
+// loads photo thumbnails from Drive and adds "Download all (ZIP)".
+(function () {
+  function call(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      runner[fn].apply(runner, args);
+    });
+  }
+
+  function jsonResponse(body, status) {
+    return new Response(JSON.stringify(body), { status: status || 200, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  var lastDetail = null;
+
+  var realFetch = window.fetch;
+  window.fetch = function (url, opts) {
+    url = String(url);
+    if (url.indexOf('/api/admin/') !== 0) return realFetch.apply(this, arguments);
+    var u = new URL(url, 'https://admin.invalid');
+    var path = u.pathname;
+    var body = opts && opts.body ? JSON.parse(opts.body) : {};
+    var m;
+    var p;
+    if (path === '/api/admin/me') {
+      p = call('adminMe').then(function (email) { return { authenticated: true, email: email, allowedDomains: [] }; });
+    } else if (path === '/api/admin/submissions') {
+      p = call('adminList', u.searchParams.get('type') || '', u.searchParams.get('q') || '')
+        .then(function (subs) { return { submissions: subs }; });
+    } else if ((m = path.match(/^\/api\/admin\/submissions\/([^/]+)\/docs-attached$/))) {
+      p = call('adminSetDocs', decodeURIComponent(m[1]), body.attached === true)
+        .then(function (v) { return { ok: true, docsAttached: v }; });
+    } else if ((m = path.match(/^\/api\/admin\/submissions\/([^/]+)$/))) {
+      p = call('adminDetail', decodeURIComponent(m[1])).then(function (d) {
+        lastDetail = d.submission;
+        return d;
+      });
+    } else {
+      return Promise.resolve(jsonResponse({ error: 'not found' }, 404));
+    }
+    return p.then(function (b) { return jsonResponse(b); }, function (err) {
+      showError(err);
+      return jsonResponse({ error: String((err && err.message) || err) }, 500);
+    });
+  };
+
+  function showError(err) {
+    var msg = String((err && err.message) || err);
+    var bar = document.getElementById('shim-error');
+    if (!bar) {
+      bar = document.createElement('p');
+      bar.id = 'shim-error';
+      bar.className = 'error-message';
+      document.querySelector('.page').prepend(bar);
+    }
+    bar.textContent = msg === 'Not allowed'
+      ? 'This account cannot open the admin panel. Use your corporate Google account.'
+      : 'Error: ' + msg;
+  }
+
+  function download(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.target = '_self';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+  }
+
+  function base64Blob(b64, type) {
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: type });
+  }
+
+  function safeName(s) { return String(s || '').replace(/:/g, '-').replace(/[\\/*?"<>|\r\n]+/g, ' ').trim() || 'response'; }
+
+  // The detail view as on screen (thumbnails and signature are data URLs by now).
+  function detailPdf() {
+    var html = document.getElementById('detail-meta').outerHTML +
+      '<table>' + document.getElementById('detail-tbody').innerHTML + '</table>';
+    return call('adminPdf', html);
+  }
+
+  function setBusy(el, text) {
+    el.dataset.label = el.dataset.label || el.textContent;
+    el.textContent = text || el.dataset.label;
+    el.classList.toggle('is-busy', !!text);
+  }
+
+  // PDF and CSV links point at the website's API; make them downloads here.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="/api/admin/"]');
+    if (!a) return;
+    e.preventDefault();
+    var href = a.getAttribute('href');
+    if (a.classList.contains('is-busy')) return;
+    if (/\/pdf$/.test(href)) {
+      setBusy(a, 'Preparing PDF…');
+      detailPdf().then(function (b64) {
+        download(base64Blob(b64, 'application/pdf'), safeName(lastDetail && (lastDetail.id + ' ' + lastDetail.company_name)) + '.pdf');
+      }, showError).then(function () { setBusy(a); });
+    } else if (/export\.csv/.test(href)) {
+      var type = new URL(href, 'https://admin.invalid').searchParams.get('type') || '';
+      setBusy(a, 'Exporting…');
+      call('adminCsv', type).then(function (csv) {
+        download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'edd-submissions' + (type ? '-' + type : '') + '-' + new Date().toISOString().slice(0, 10) + '.csv');
+      }, showError).then(function () { setBusy(a); });
+    }
+  }, true);
+
+  // Photo thumbnails (build.js turns <img src="/api/admin/files/ID"> into data-thumb)
+  // and the folder link, once admin.js has drawn the detail.
+  new MutationObserver(function () {
+    addFolderLink();
+    var imgs = document.querySelectorAll('img[data-thumb]:not([data-loading])');
+    Array.prototype.forEach.call(imgs, function (img) {
+      img.setAttribute('data-loading', '1');
+      call('adminThumb', img.getAttribute('data-thumb')).then(function (src) { if (src) img.src = src; });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  function addFolderLink() {
+    var meta = document.getElementById('detail-meta');
+    if (!lastDetail || !meta || !lastDetail.folder_url || meta.querySelector('.folder-link')) return;
+    if (meta.textContent.indexOf('#' + lastDetail.id + ' ') < 0) return; // not drawn yet
+    var div = document.createElement('div');
+    div.className = 'folder-link';
+    div.innerHTML = '<a href="" target="_blank" rel="noopener">Open the documents folder in Drive</a>';
+    div.firstChild.href = lastDetail.folder_url;
+    meta.appendChild(div);
+  }
+
+  // One archive: the answers as PDF plus every file of the response folder.
+  function downloadAll(btn) {
+    if (!lastDetail || btn.classList.contains('is-busy')) return;
+    var id = lastDetail.id;
+    var zip = new JSZip();
+    var used = {};
+    function unique(name) {
+      var n = name;
+      for (var i = 2; used[n.toLowerCase()]; i++) n = name.replace(/(\.[^.]*)?$/, ' (' + i + ')$1');
+      used[n.toLowerCase()] = true;
+      return n;
+    }
+    setBusy(btn, 'Preparing…');
+    var archiveName;
+    detailPdf().then(function (pdf) {
+      zip.file(unique('Answers ' + id + '.pdf'), pdf, { base64: true });
+      return call('adminFolderFiles', id);
+    }).then(function (folder) {
+      archiveName = safeName(folder.name);
+      var files = folder.files;
+      var done = 0;
+      var next = 0;
+      function worker() {
+        if (next >= files.length) return Promise.resolve();
+        var f = files[next++];
+        return call('adminFile', f.id).then(function (got) {
+          zip.file(unique(safeName(got.name)), got.base64, { base64: true });
+          done++;
+          setBusy(btn, 'Downloading ' + done + '/' + files.length + '…');
+        }).then(worker);
+      }
+      return Promise.all([worker(), worker(), worker()]);
+    }).then(function () {
+      setBusy(btn, 'Zipping…');
+      return zip.generateAsync({ type: 'blob' });
+    }).then(function (blob) {
+      download(blob, archiveName + '.zip');
+    }, showError).then(function () { setBusy(btn); });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var btn = document.getElementById('zip-btn');
+    if (btn) btn.addEventListener('click', function () { downloadAll(btn); });
+  });
+})();
+
+</script>
+<script>
+(function () {
+  // ---- Elements ----
+  var loginView = document.getElementById('login-view');
+  var mainView = document.getElementById('main-view');
+  var listView = document.getElementById('list-view');
+  var detailView = document.getElementById('detail-view');
+  var logoutBtn = document.getElementById('logout-btn');
+  var loginForm = document.getElementById('login-form');
+  var loginError = document.getElementById('login-error');
+  var googleSignin = document.getElementById('google-signin');
+  var googleUser = document.getElementById('google-user');
+  var googleEmail = document.getElementById('google-email');
+  var googleSwitch = document.getElementById('google-switch');
+  var loginDomains = document.getElementById('login-domains');
+  var adminUserEmail = document.getElementById('admin-user-email');
+  var listTable = document.getElementById('list-table');
+  var listTbody = document.getElementById('list-tbody');
+  var listEmpty = document.getElementById('list-empty');
+  var detailTbody = document.getElementById('detail-tbody');
+  var detailMeta = document.getElementById('detail-meta');
+  var pdfLink = document.getElementById('pdf-link');
+  var refreshBtn = document.getElementById('refresh-btn');
+  var backBtn = document.getElementById('back-btn');
+  var docsAttachedCb = document.getElementById('docs-attached-cb');
+  var docsAttachedStatus = document.getElementById('docs-attached-status');
+
+  var currentFilter = '';
+  var currentQuery = '';
+  var currentDetailId = null;
+
+  // ---- Helpers ----
+  var COPY_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  var CHECK_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
+
+  function escapeHtml(text) {
+    if (text == null) return '';
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+  // Copy text to the clipboard, briefly flipping the button's icon to a check.
+  function copyText(text, btn) {
+    function done() {
+      if (!btn) return;
+      btn.classList.add('copied');
+      btn.innerHTML = CHECK_ICON;
+      setTimeout(function () { btn.classList.remove('copied'); btn.innerHTML = COPY_ICON; }, 1200);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text || '').then(done, function () { fallbackCopy(text); done(); });
+    } else {
+      fallbackCopy(text);
+      done();
+    }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text || '';
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { /* clipboard unavailable */ }
+  }
+  // The server stamps every API response with its build id. If it changes while
+  // this tab is open, a deploy happened and this page's code is out of date —
+  // e.g. it would not know about a newly added survey type.
+  var loadedVersion = null;
+  function checkVersion(res) {
+    var v = res.headers.get('X-App-Version');
+    if (!v) return;
+    if (loadedVersion === null) { loadedVersion = v; return; }
+    if (v !== loadedVersion && !document.getElementById('update-banner')) {
+      var bar = document.createElement('div');
+      bar.id = 'update-banner';
+      bar.className = 'update-banner';
+      bar.innerHTML = '<span>A new version of the admin panel is available.</span> ';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-primary';
+      btn.textContent = 'Reload';
+      btn.addEventListener('click', function () { window.location.reload(); });
+      bar.appendChild(btn);
+      document.querySelector('.page').prepend(bar);
+    }
+  }
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    if (opts.body) opts.headers['Content-Type'] = 'application/json';
+    return fetch(path, opts).then(function (res) {
+      checkVersion(res);
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        return { ok: res.ok, status: res.status, body: body };
+      });
+    });
+  }
+  function fmtDate(s) {
+    if (!s) return '';
+    try { return new Date(s).toLocaleString(); } catch (e) { return s; }
+  }
+  var TYPE_LABELS = {
+    medium: 'Medium Risk',
+    high: 'High Risk',
+    new_company: 'New company (<3 months)',
+    existing_company: 'Company (>3 months)',
+    basic_edd: 'Basic EDD ($250K–$1M)',
+    advanced_edd: 'Advanced EDD ($1M–$10M)',
+    full_edd: 'Basic + Advanced EDD'
+  };
+  function typeLabel(t) { return TYPE_LABELS[t] || t || 'Unknown'; }
+  function isRegistrySurvey(t) { return t === 'new_company' || t === 'existing_company'; }
+
+  // ---- Views ----
+  function showLogin() {
+    loginView.hidden = false;
+    mainView.hidden = true;
+    logoutBtn.hidden = true;
+    adminUserEmail.hidden = true;
+    startGoogleSignIn();
+  }
+  function showMain(email) {
+    loginView.hidden = true;
+    mainView.hidden = false;
+    logoutBtn.hidden = false;
+    adminUserEmail.textContent = email || '';
+    adminUserEmail.hidden = !email;
+    showList();
+    loadList(currentFilter);
+  }
+  function showList() {
+    listView.hidden = false;
+    detailView.hidden = true;
+  }
+  function showDetail() {
+    listView.hidden = true;
+    detailView.hidden = false;
+  }
+
+  // ---- Auth ----
+  // Login takes a corporate Google account (Google Identity Services gives an ID
+  // token that the server verifies) and the admin password.
+  var authConfig = null;     // { googleClientId, allowedDomains } from /api/admin/me
+  var googleCredential = null;
+  var googleReady = false;
+
+  function showLoginError(text) {
+    loginError.textContent = text;
+    loginError.hidden = !text;
+  }
+
+  // Payload of a JWT, for showing who signed in. The server does the real check.
+  function jwtClaims(token) {
+    try {
+      var b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(atob(b64).split('').map(function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join('')));
+    } catch (e) { return {}; }
+  }
+
+  function setGoogleCredential(token) {
+    googleCredential = token;
+    var email = token ? (jwtClaims(token).email || '') : '';
+    googleEmail.textContent = email;
+    googleUser.hidden = !token;
+    googleSignin.hidden = !!token;
+  }
+
+  function onGoogleCredential(response) {
+    var claims = jwtClaims(response.credential);
+    var domain = String(claims.email || '').split('@')[1] || '';
+    var domains = (authConfig && authConfig.allowedDomains) || [];
+    if (domains.length && domains.indexOf(domain.toLowerCase()) < 0) {
+      setGoogleCredential(null);
+      showLoginError('This Google account is not allowed. Use your corporate account (' + domainList() + ').');
+      return;
+    }
+    showLoginError('');
+    setGoogleCredential(response.credential);
+    document.getElementById('admin-password').focus();
+  }
+
+  function domainList() {
+    return ((authConfig && authConfig.allowedDomains) || []).map(function (d) { return '@' + d; }).join(', ');
+  }
+
+  // Waits for the Google script (loaded async) and draws the sign-in button.
+  function startGoogleSignIn(attempt) {
+    attempt = attempt || 0;
+    if (googleCredential || !authConfig) return;
+    if (!(window.google && google.accounts && google.accounts.id)) {
+      if (attempt > 100) showLoginError('Could not load Google sign-in. Check the connection and reload the page.');
+      else setTimeout(function () { startGoogleSignIn(attempt + 1); }, 100);
+      return;
+    }
+    if (!googleReady) {
+      google.accounts.id.initialize({
+        client_id: authConfig.googleClientId,
+        callback: onGoogleCredential,
+        hd: (authConfig.allowedDomains || [])[0],
+        ux_mode: 'popup',
+      });
+      googleReady = true;
+    }
+    googleSignin.innerHTML = '';
+    google.accounts.id.renderButton(googleSignin, { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+  }
+
+  function checkAuth() {
+    api('/api/admin/me').then(function (r) {
+      authConfig = r.body || {};
+      loginDomains.textContent = domainList() ? '(' + domainList() + ')' : '';
+      if (r.body && r.body.authenticated) showMain(r.body.email);
+      else showLogin();
+    }).catch(function () {
+      showLogin();
+      showLoginError('Could not reach the server.');
+    });
+  }
+
+  googleSwitch.addEventListener('click', function () {
+    setGoogleCredential(null);
+    showLoginError('');
+    startGoogleSignIn();
+  });
+
+  var LOGIN_ERRORS = {
+    google_invalid: 'Google sign-in expired or is invalid. Sign in with Google again.',
+    google_not_allowed: 'This Google account is not allowed to open the admin panel.',
+    google_unreachable: 'Could not verify the Google account right now. Try again in a minute.',
+    'invalid password': 'Invalid password.',
+    'ADMIN_PASSWORD is not configured on the server': 'Server is missing ADMIN_PASSWORD configuration.',
+    'too many login attempts, please try again later': 'Too many attempts. Try again in 15 minutes.',
+  };
+
+  loginForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    showLoginError('');
+    if (!googleCredential) {
+      showLoginError('Sign in with your corporate Google account first.');
+      return;
+    }
+    var pw = document.getElementById('admin-password').value;
+    api('/api/admin/login', { method: 'POST', body: JSON.stringify({ credential: googleCredential, password: pw }) }).then(function (r) {
+      if (r.ok) {
+        document.getElementById('admin-password').value = '';
+        setGoogleCredential(null);
+        showMain(r.body.email);
+        return;
+      }
+      var code = r.body && r.body.error;
+      // A refused or expired Google token has to be replaced by a new sign-in.
+      if (code === 'google_invalid' || code === 'google_not_allowed') {
+        setGoogleCredential(null);
+        startGoogleSignIn();
+      }
+      showLoginError(LOGIN_ERRORS[code] || 'Could not log in (' + r.status + ').');
+    }).catch(function () {
+      showLoginError('Could not reach the server.');
+    });
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    if (window.google && google.accounts && google.accounts.id) {
+      try { google.accounts.id.disableAutoSelect(); } catch (err) { /* ignore */ }
+    }
+    api('/api/admin/logout', { method: 'POST' }).then(showLogin).catch(showLogin);
+  });
+
+  // ---- List ----
+  var filterBtns = document.querySelectorAll('.filter-btn');
+  for (var i = 0; i < filterBtns.length; i++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        currentFilter = btn.getAttribute('data-filter') || '';
+        for (var j = 0; j < filterBtns.length; j++) filterBtns[j].classList.remove('active');
+        btn.classList.add('active');
+        updateExportLink();
+        loadList(currentFilter);
+      });
+    })(filterBtns[i]);
+  }
+  // Keep the CSV export pointed at the current filter.
+  var exportLink = document.getElementById('export-link');
+  function updateExportLink() {
+    exportLink.setAttribute('href', '/api/admin/submissions/export.csv' + (currentFilter ? '?type=' + encodeURIComponent(currentFilter) : ''));
+  }
+  updateExportLink();
+
+  // Deep search box: debounced, searches the full answers of every submission.
+  var searchInput = document.getElementById('search-input');
+  var searchTimer = null;
+  function runSearch() {
+    currentQuery = searchInput.value.trim();
+    loadList(currentFilter);
+  }
+  searchInput.addEventListener('input', function () {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+  });
+  searchInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { clearTimeout(searchTimer); runSearch(); }
+  });
+
+  refreshBtn.addEventListener('click', function () { loadList(currentFilter); });
+  backBtn.addEventListener('click', function () { showList(); });
+
+  // Persist the "documents attached to the company's case" flag.
+  docsAttachedCb.addEventListener('change', function () {
+    if (!currentDetailId) return;
+    var wanted = docsAttachedCb.checked;
+    docsAttachedCb.disabled = true;
+    docsAttachedStatus.hidden = true;
+    api('/api/admin/submissions/' + currentDetailId + '/docs-attached', {
+      method: 'POST', body: JSON.stringify({ attached: wanted })
+    }).then(function (r) {
+      if (r.status === 401) { showLogin(); return; }
+      if (!r.ok) { docsAttachedCb.checked = !wanted; return; } // revert on failure
+      docsAttachedCb.disabled = false;
+      docsAttachedStatus.textContent = 'Saved';
+      docsAttachedStatus.hidden = false;
+      loadList(currentFilter); // keep the list column in sync for when we go back
+    }).catch(function () {
+      docsAttachedCb.checked = !wanted;
+      docsAttachedCb.disabled = false;
+    });
+  });
+
+  function loadList(type) {
+    var params = [];
+    if (type) params.push('type=' + encodeURIComponent(type));
+    if (currentQuery) params.push('q=' + encodeURIComponent(currentQuery));
+    var url = '/api/admin/submissions' + (params.length ? '?' + params.join('&') : '');
+    var hint = document.getElementById('search-hint');
+    api(url).then(function (r) {
+      if (r.status === 401) { showLogin(); return; }
+      var subs = (r.body && r.body.submissions) || [];
+      renderList(subs);
+      if (currentQuery) {
+        hint.textContent = 'Found ' + subs.length + ' submission(s) mentioning "' + currentQuery + '" (searched the full answers of each one).';
+        hint.hidden = false;
+      } else {
+        hint.hidden = true;
+      }
+    });
+  }
+
+  function renderList(subs) {
+    listTbody.innerHTML = '';
+    if (!subs.length) {
+      listEmpty.hidden = false;
+      listTable.hidden = true;
+      return;
+    }
+    listEmpty.hidden = true;
+    listTable.hidden = false;
+    subs.forEach(function (s) {
+      var tr = document.createElement('tr');
+      tr.className = 'list-row';
+      tr.innerHTML =
+        '<td>' + escapeHtml(s.id) + '</td>' +
+        '<td>' + escapeHtml(fmtDate(s.created_at)) + '</td>' +
+        '<td>' + escapeHtml(typeLabel(s.survey_type)) + '</td>' +
+        '<td><div class="company-cell"><span class="company-name">' + escapeHtml(s.company_name) + '</span>' +
+          '<button type="button" class="copy-btn" title="Copy company name" aria-label="Copy company name">' + COPY_ICON + '</button></div></td>' +
+        '<td>' + escapeHtml(s.legal_rep_name) + '</td>' +
+        '<td>' + escapeHtml(s.email) + '</td>' +
+        '<td class="docs-cell"><label class="docs-check"><input type="checkbox"' + (s.docs_attached ? ' checked' : '') + '></label></td>';
+      tr.addEventListener('click', function (e) {
+        // A click on the checkbox or the copy button must not open the detail.
+        if (e.target.closest('.docs-cell') || e.target.closest('.copy-btn')) return;
+        openDetail(s.id);
+      });
+      var cb = tr.querySelector('.docs-cell input');
+      cb.addEventListener('change', function () {
+        setDocsAttached(s.id, cb.checked, cb);
+      });
+      var copyBtn = tr.querySelector('.copy-btn');
+      copyBtn.addEventListener('click', function (e) {
+        // Stop the click before it bubbles to the row (which opens the detail).
+        // Also needed because copyText swaps the icon, detaching the clicked node
+        // from the DOM so the row's closest('.copy-btn') guard would miss it.
+        e.stopPropagation();
+        copyText(s.company_name, copyBtn);
+      });
+      listTbody.appendChild(tr);
+    });
+  }
+
+  // Persist the flag from the list without leaving it; reverts the checkbox on failure.
+  function setDocsAttached(id, attached, cb) {
+    cb.disabled = true;
+    api('/api/admin/submissions/' + id + '/docs-attached', {
+      method: 'POST', body: JSON.stringify({ attached: attached })
+    }).then(function (r) {
+      cb.disabled = false;
+      if (r.status === 401) { showLogin(); return; }
+      if (!r.ok) { cb.checked = !attached; return; }
+    }).catch(function () {
+      cb.disabled = false;
+      cb.checked = !attached;
+    });
+  }
+
+  // ---- Detail ----
+  function openDetail(id) {
+    api('/api/admin/submissions/' + id).then(function (r) {
+      if (r.status === 401) { showLogin(); return; }
+      if (!r.ok || !r.body || !r.body.submission) return;
+      renderDetail(r.body.submission, r.body.files || []);
+      showDetail();
+      window.scrollTo(0, 0);
+    });
+  }
+
+  // The registered-company surveys share every question except number 3.
+  function registryLabels(type) {
+    return {
+      legalRepName: '1. Full Name of Legal Representative',
+      companyName: '2. Company name',
+      doc3: type === 'new_company'
+        ? '3. Proof of registration in the Padrón (SAT Federal Vulnerable Activity Registry)'
+        : '3. Records of filed Vulnerable Activity notices (last 3 months)',
+      taxOpinion: '4. Positive tax compliance opinion',
+      complianceProgram: '5. Evidence of compliance program (optional, AML/CFT & KYC manual)',
+      fundsOrigin: '6. Origin of the funds the business operates with',
+      averageTicket: '7. Average ticket per transaction (MXN)',
+      ubos: "8. UBO information",
+      oath: '9. Declaration under oath (information is true and accurate).',
+      pep: '10. Declaration of not being a politically exposed person (PEP).'
+    };
+  }
+
+  // Sub-fields of one UBO, each shown as its own labelled row.
+  var UBO_FIELDS = [
+    { key: 'ownershipPercentage', label: 'Ownership percentage', pre: false },
+    { key: 'positionOrTitle', label: 'Position or title within the company', pre: false, optional: true },
+    { key: 'expertise', label: 'Relevant expertise', pre: true },
+    { key: 'roleAndResponsibilities', label: 'Role and main responsibilities', pre: true },
+    { key: 'decisionsFunds', label: 'Decisions on funds', pre: true }
+  ];
+
+  // A full-width heading row inside the detail table (spans both columns).
+  function subheadRow(text) {
+    var tr = document.createElement('tr');
+    tr.className = 'detail-subhead';
+    tr.innerHTML = '<td colspan="2">' + escapeHtml(text) + '</td>';
+    return tr;
+  }
+
+  // Push each UBO as a heading plus one row per sub-question, so long expertise
+  // and responsibilities answers no longer run into each other.
+  function pushRegistryUbos(ubos, rows) {
+    if (!ubos || !ubos.length) {
+      rows.push(row('—', ''));
+      return;
+    }
+    ubos.forEach(function (u, idx) {
+      rows.push(subheadRow('UBO #' + (idx + 1) + ': ' + (u.uboFullName || '')));
+      UBO_FIELDS.forEach(function (f) {
+        var val = u[f.key];
+        if (f.optional && !val) return;
+        var cell = f.pre ? '<div class="answer-pre">' + escapeHtml(val) + '</div>' : escapeHtml(val);
+        rows.push(row(f.label, cell));
+      });
+    });
+  }
+
+  function fmtDoc(doc) {
+    if (!doc) return '<span class="muted">not provided</span>';
+    return downloadLink(doc.fileId, doc.fileName);
+  }
+
+  // ---- Basic EDD ----
+  var BASIC_EDD_LABELS = {
+    legalRepName: '1. Full Name of Legal Representative',
+    companyName: '2. Company name',
+    cashShare: '3. What percentage of your business do you run in cash?',
+    averageTicket: '4. Average ticket value of the goods or services sold (MXN)',
+    channels: '5. How do most of your customers find you?',
+    customers: '6. Who are your customers?',
+    suppliers: '7. Top 3 suppliers and their location',
+    wireTransfers: '8. Wire transfers to or from other countries',
+    operatesAbroad: '9. Operates in countries outside Mexico?',
+    seasonal: '10. Seasonal increase or decrease of income / payments',
+    ubos: '11. UBOs: experience and actual functions',
+    oath: '12. Declaration under oath (information is true and accurate).',
+    pep: '13. Declaration of not being a politically exposed person (PEP).'
+  };
+
+  function countryList(codes) {
+    if (!codes || !codes.length) return '';
+    return codes.map(function (c) {
+      return escapeHtml(window.COUNTRIES ? window.COUNTRIES.name(c, 'en') : c);
+    }).join(', ');
+  }
+  function monthList(nums) {
+    var fmt = new Intl.DateTimeFormat('en', { month: 'long', timeZone: 'UTC' });
+    return (nums || []).map(function (m) { return fmt.format(new Date(Date.UTC(2024, m - 1, 15))); }).join(', ');
+  }
+  function bulletList(items) {
+    if (!items || !items.length) return '<span class="muted">—</span>';
+    return items.map(function (s) { return '<div class="list-item">' + s + '</div>'; }).join('');
+  }
+  function fmtTicket(v) {
+    var n = Number(v);
+    return isFinite(n) && v !== '' && v != null ? '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' MXN' : escapeHtml(v);
+  }
+
+  // partOnly: skip the name/company/declaration rows (the combined survey adds them).
+  function renderBasicEddDetail(a, rows, partOnly) {
+    var L = BASIC_EDD_LABELS;
+    if (!partOnly) {
+      rows.push(row(L.legalRepName, escapeHtml(a.legalRepName)));
+      rows.push(row(L.companyName, escapeHtml(a.companyName)));
+    }
+    rows.push(row(L.cashShare, escapeHtml(a.cashShare)));
+    rows.push(row(L.averageTicket, fmtTicket(a.averageTicket)));
+    rows.push(row(L.channels, bulletList((a.channels || []).map(function (c) {
+      return '<strong>' + escapeHtml(c.channel) + '</strong>' + (c.detail ? ' — ' + escapeHtml(c.detail) : '');
+    }))));
+    var cust = a.customers || {};
+    rows.push(row(L.customers, bulletList((cust.types || []).map(function (t) {
+      return escapeHtml(t) + (t === 'Other' && cust.other ? ' — ' + escapeHtml(cust.other) : '');
+    }))));
+    rows.push(row(L.suppliers, bulletList((a.suppliers || []).map(function (s, i) {
+      return (i + 1) + '. ' + escapeHtml(s.name) + ' — ' + countryList([s.country]);
+    }))));
+    var wires = escapeHtml(a.wireTransfers);
+    if (a.wireCountries && a.wireCountries.length) wires += '<div class="muted">Countries: ' + countryList(a.wireCountries) + '</div>';
+    rows.push(row(L.wireTransfers, wires));
+    var abroad = escapeHtml(a.operatesAbroad);
+    if (a.abroadCountries && a.abroadCountries.length) abroad += '<div class="muted">Countries: ' + countryList(a.abroadCountries) + '</div>';
+    rows.push(row(L.operatesAbroad, abroad));
+    var season = escapeHtml(a.seasonal);
+    if (a.seasonalMonths && a.seasonalMonths.length) season += '<div class="muted">Months: ' + escapeHtml(monthList(a.seasonalMonths)) + '</div>';
+    rows.push(row(L.seasonal, season));
+
+    rows.push(subheadRow(L.ubos));
+    (a.ubos || []).forEach(function (u, idx) {
+      rows.push(subheadRow('UBO #' + (idx + 1) + ': ' + (u.fullName || '')));
+      rows.push(row('11.1. Experience in the market of the business activity', bulletList((u.experience || []).map(escapeHtml))));
+      rows.push(row('11.2. Functions actually performed in the company', bulletList((u.functions || []).map(function (f) {
+        return escapeHtml(f) + (f === 'Other' && u.functionsOther ? ' — ' + escapeHtml(u.functionsOther) : '');
+      }))));
+    });
+    if (!a.ubos || !a.ubos.length) rows.push(row('—', ''));
+
+    if (partOnly) return;
+    rows.push(row(L.oath, escapeHtml(a.declarationOath)));
+    rows.push(row(L.pep, escapeHtml(a.declarationPep)));
+  }
+
+  // ---- Advanced EDD ----
+  var EDD_LABELS = {
+    legalRepName: '1. Full Name of Legal Representative',
+    companyName: '2. Company name',
+    licenses: '3. Licenses, registrations or authorizations required for the economic activity',
+    padron: "4. Registration in SAT's Padrón de Actividades Vulnerables",
+    vaNotices: '4.1. Vulnerable Activity notices filed with SAT (last 3 months)',
+    taxReturn: '5. Latest annual tax return',
+    photos: "6. Photos of the company's operation",
+    oath: '7. Declaration under oath (information is true and accurate).',
+    pep: '8. Declaration of not being a politically exposed person (PEP).'
+  };
+
+  // ---- Basic + Advanced EDD: Basic 1–11, Advanced documents 12–15, declarations 16–17 ----
+  var FULL_EDD_LABELS = {
+    licenses: '12. Licenses, registrations or authorizations required for the economic activity',
+    padron: "13. Registration in SAT's Padrón de Actividades Vulnerables",
+    vaNotices: '13.1. Vulnerable Activity notices filed with SAT (last 3 months)',
+    taxReturn: '14. Latest annual tax return',
+    photos: "15. Photos of the company's operation",
+    oath: '16. Declaration under oath (information is true and accurate).',
+    pep: '17. Declaration of not being a politically exposed person (PEP).'
+  };
+
+  function renderFullEddDetail(a, rows) {
+    rows.push(row(BASIC_EDD_LABELS.legalRepName, escapeHtml(a.legalRepName)));
+    rows.push(row(BASIC_EDD_LABELS.companyName, escapeHtml(a.companyName)));
+    renderBasicEddDetail(a, rows, true);
+    renderEddDetail(a, rows, FULL_EDD_LABELS, true);
+    rows.push(row(FULL_EDD_LABELS.oath, escapeHtml(a.declarationOath)));
+    rows.push(row(FULL_EDD_LABELS.pep, escapeHtml(a.declarationPep)));
+  }
+
+  function fmtFileList(group) {
+    var files = (group && group.files) || [];
+    if (!files.length) return '<span class="muted">—</span>';
+    return files.map(function (f) { return '<div class="list-item">' + downloadLink(f.fileId, f.fileName) + '</div>'; }).join('');
+  }
+
+  // Photos render as thumbnails (each links to the download) so a reviewer can
+  // check the operation at a glance; anything that is not an image stays a link.
+  function fmtPhotos(group) {
+    var files = (group && group.files) || [];
+    if (!files.length) return '<span class="muted">—</span>';
+    var thumbs = files.map(function (f) {
+      var meta = detailFilesById[f.fileId] || {};
+      var isImg = /^image\//.test(meta.mime_type || f.mimeType || '');
+      if (!f.fileId || !isImg) return '<div class="list-item">' + downloadLink(f.fileId, f.fileName) + '</div>';
+      return '<a class="edd-thumb" href="https://drive.google.com/open?id=' + f.fileId + '" title="' + escapeHtml(f.fileName) + '">' +
+        '<img data-thumb="' + f.fileId + '" alt="' + escapeHtml(f.fileName) + '"></a>';
+    }).join('');
+    return '<div class="edd-thumbs">' + thumbs + '</div><div class="muted">' + files.length + ' photo(s)</div>';
+  }
+
+  // partOnly: only the document questions, with the labels L (the combined survey).
+  function renderEddDetail(a, rows, L, partOnly) {
+    L = L || EDD_LABELS;
+    if (!partOnly) {
+      rows.push(row(L.legalRepName, escapeHtml(a.legalRepName)));
+      rows.push(row(L.companyName, escapeHtml(a.companyName)));
+    }
+
+    var lic = a.licenses || {};
+    rows.push(row(L.licenses, lic.notRequired
+      ? '<span class="muted">Not required — the company declared it needs no governmental license, registration or authorization.</span>'
+      : '<div class="answer-pre">' + escapeHtml(lic.description) + '</div>' + fmtFileList(lic)));
+
+    var pad = a.padron || {};
+    rows.push(row(L.padron, pad.notRequired
+      ? '<span class="muted">Not required. Explanation:</span><div class="answer-pre">' + escapeHtml(pad.explanation) + '</div>'
+      : fmtFileList(pad)));
+
+    rows.push(row(L.vaNotices, a.vaNotices
+      ? fmtFileList(a.vaNotices)
+      : '<span class="muted">Not applicable — the company declared it is not registered in the Padrón.</span>'));
+
+    var tax = a.taxReturn || {};
+    rows.push(row(L.taxReturn, (tax.notFiledYet
+      ? '<span class="muted">No annual return filed yet (recently incorporated). Substitute documents — monthly ISR/IVA returns or financial statements:</span>'
+      : '') + fmtFileList(tax)));
+    rows.push(row(L.photos, fmtPhotos(a.photos)));
+    if (partOnly) return;
+    rows.push(row(L.oath, escapeHtml(a.declarationOath)));
+    rows.push(row(L.pep, escapeHtml(a.declarationPep)));
+  }
+
+  function renderRegistryDetail(a, type, rows) {
+    var L = registryLabels(type);
+    rows.push(row(L.legalRepName, escapeHtml(a.legalRepName)));
+    rows.push(row(L.companyName, escapeHtml(a.companyName)));
+    rows.push(row(L.doc3, fmtDoc(a.registrationProof)));
+    rows.push(row(L.taxOpinion, fmtDoc(a.taxOpinion)));
+    rows.push(row(L.complianceProgram, fmtDoc(a.complianceProgram)));
+    var funds = escapeHtml(a.fundsOrigin);
+    if (a.fundsOriginOther) funds += ' — ' + escapeHtml(a.fundsOriginOther);
+    rows.push(row(L.fundsOrigin, funds));
+    rows.push(row(L.averageTicket, escapeHtml(a.averageTicket)));
+    rows.push(subheadRow(L.ubos));
+    pushRegistryUbos(a.ubos, rows);
+    rows.push(row(L.oath, escapeHtml(a.declarationOath)));
+    rows.push(row(L.pep, escapeHtml(a.declarationPep)));
+  }
+
+  // English (canonical) labels with the displayed numbering, by survey type.
+  function labelsFor(type) {
+    var base = {
+      legalRepName: '1. Full Name of Legal Representative',
+      companyName: '2. Company name',
+      email: '3. Email',
+      q1: '4. Is the company currently engaged in any of the following activities?',
+      q1_1: '4.1. How long has the company been engaged in this activity?',
+      q2: '5. Does the company operate in or have direct relationships with any of the listed jurisdictions?',
+      q2_1: '5.1. Which jurisdictions (listed by the client)',
+      q3: '6. Who are your 3 main providers by volume?',
+      q4: '7. Which segment represents the clients you have?',
+      q4_1: '7.1. Who are your 3 main clients by volume?',
+      q5: '8. Please explain your business model.',
+      q7: '10. Declaration under oath (information is true and accurate).',
+      q8: '11. Declaration of not being a politically exposed person (PEP).'
+    };
+    if (type === 'high') {
+      base.q5_1 = '8.1. Other Administrators or Directors';
+      base.q5_2 = '8.2. Information from shareholders';
+      base.q6 = '9. UBO information';
+    } else {
+      base.q6 = '9. UBO information (25% or more ownership): proof of address + CSF';
+    }
+    return base;
+  }
+
+  // Per-detail lookup, refreshed on every openDetail: fileId -> {size, hash}, and
+  // how many files in this submission share each content hash.
+  var detailFilesById = {};
+  var detailHashCounts = {};
+
+  function setDetailFiles(files) {
+    detailFilesById = {};
+    detailHashCounts = {};
+    (files || []).forEach(function (f) {
+      detailFilesById[f.id] = f;
+      if (f.hash) detailHashCounts[f.hash] = (detailHashCounts[f.hash] || 0) + 1;
+    });
+  }
+
+  function fmtBytes(n) {
+    if (n == null) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function downloadLink(fileId, fileName) {
+    if (!fileId) return escapeHtml(fileName || '—');
+    var html = '<a class="download-link" href="https://drive.google.com/open?id=' + fileId + '">' + escapeHtml(fileName || 'document') + '</a>';
+    var meta = detailFilesById[fileId];
+    if (meta) {
+      if (meta.size != null) html += ' <span class="file-meta">' + escapeHtml(fmtBytes(meta.size)) + '</span>';
+      // Same bytes attached to more than one question in this submission.
+      if (meta.hash && detailHashCounts[meta.hash] > 1) {
+        html += ' <span class="file-dup" title="Identical file uploaded to another question">⚠ same file</span>';
+      }
+    }
+    return html;
+  }
+  function fmtList(arr) {
+    if (!arr || !arr.length) return '';
+    return arr.map(function (x) { return '<div class="list-item">' + escapeHtml(x) + '</div>'; }).join('');
+  }
+  function fmtEntities(group) {
+    if (!group) return '';
+    var parts = [];
+    (group.individuals || []).forEach(function (i) {
+      parts.push('Individual: ' + escapeHtml(i.fullName) + '<br>RFC: ' + escapeHtml(i.rfc) + '<br>CURP: ' + escapeHtml(i.curp));
+    });
+    (group.companies || []).forEach(function (c) {
+      parts.push('Company: ' + escapeHtml(c.fullLegalName) + '<br>RFC: ' + escapeHtml(c.rfc));
+    });
+    if (!parts.length) return '';
+    return '<div class="list-item">' + parts.join('</div><div class="list-item">') + '</div>';
+  }
+  function fmtDirectors(q5_1) {
+    if (!q5_1) return '';
+    var parts = [];
+    (q5_1.generalDirectors || []).forEach(function (d) {
+      parts.push('General director: ' + escapeHtml(d.fullName) + ', DOB: ' + escapeHtml(d.dateOfBirth) + ', Country: ' + escapeHtml(d.countryOfResidence) + ' — ' + downloadLink(d.fileId, d.fileName));
+    });
+    (q5_1.boardMembers || []).forEach(function (d) {
+      parts.push('Board member: ' + escapeHtml(d.fullName) + ', DOB: ' + escapeHtml(d.dateOfBirth) + ', Country: ' + escapeHtml(d.countryOfResidence) + ' — ' + downloadLink(d.fileId, d.fileName));
+    });
+    if (!parts.length) return '';
+    return '<div class="list-item">' + parts.join('</div><div class="list-item">') + '</div>';
+  }
+  function fmtShareholders(q5_2) {
+    if (!q5_2 || !q5_2.length) return '';
+    return q5_2.map(function (s) {
+      var line = 'Full name: ' + escapeHtml(s.fullName) + ', Ownership: ' + escapeHtml(s.numberOfShares);
+      if (s.curp) line += ', CURP: ' + escapeHtml(s.curp);
+      if (s.rfc) line += ', RFC: ' + escapeHtml(s.rfc);
+      if (s.taxNumber) line += ', Tax: ' + escapeHtml(s.taxNumber);
+      return '<div class="list-item">' + line + '</div>';
+    }).join('');
+  }
+  function fmtUboMedium(q6) {
+    if (!q6 || !q6.length) return '';
+    return q6.map(function (u) {
+      var html = '<div class="list-item ubo-result-block">';
+      html += '<strong>' + escapeHtml(u.uboFullName) + '</strong>';
+      html += '<br>Proof of address: ' + downloadLink(u.fileId, u.fileName);
+      // CSF was added after the first submissions; older rows have no file at all.
+      html += '<br>Tax Status Certificate (CSF): ' +
+        (u.csfFileId ? downloadLink(u.csfFileId, u.csfFileName) : '<span class="muted">not provided</span>');
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+  function fmtUboHigh(q6) {
+    if (!q6 || !q6.length) return '';
+    return q6.map(function (u) {
+      var html = '<div class="list-item ubo-result-block">';
+      html += '<strong>' + escapeHtml(u.uboFullName) + '</strong>';
+      html += '<br>Ownership: ' + escapeHtml(u.ownershipPercentage) + ' | Position: ' + escapeHtml(u.positionOrTitle);
+      if (u.expertise) html += '<br>Expertise: ' + escapeHtml(u.expertise);
+      if (u.roleAndResponsibilities) html += '<br>Role: ' + escapeHtml(u.roleAndResponsibilities);
+      if (u.decisionsFunds) html += '<br>Decisions: ' + escapeHtml(u.decisionsFunds);
+      html += '<br>Amount contributed: ' + escapeHtml(u.amountContributed);
+      if (u.amountSpecify) html += ' — ' + escapeHtml(u.amountSpecify);
+      html += '<br>How long: ' + escapeHtml(u.howLongContributed);
+      if (u.howLongSpecify) html += ' — ' + escapeHtml(u.howLongSpecify);
+      if (u.sourceOfWealth && u.sourceOfWealth.length) html += '<br>Source of wealth: ' + escapeHtml(u.sourceOfWealth.join('; '));
+      if (u.sourceOtherSpecify) html += ' — ' + escapeHtml(u.sourceOtherSpecify);
+      if (u.sourceFileId) html += '<br>Proof of source of wealth: ' + downloadLink(u.sourceFileId, u.sourceFileName);
+      html += '<br>Declaration: ' + escapeHtml(u.declaration);
+      html += '<br>Proof of address: ' + downloadLink(u.fileId, u.fileName);
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  function row(question, answerHtml) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<th>' + escapeHtml(question) + '</th><td>' + (answerHtml || '<span class="muted">—</span>') + '</td>';
+    return tr;
+  }
+
+  function renderDetail(sub, files) {
+    var a = sub.answers || {};
+    var type = sub.survey_type;
+    var L = labelsFor(type);
+    setDetailFiles(files);
+
+    currentDetailId = sub.id;
+    docsAttachedCb.checked = !!sub.docs_attached;
+    docsAttachedCb.disabled = false;
+    docsAttachedStatus.hidden = true;
+
+    detailMeta.innerHTML =
+      '<div><strong>Submission #' + escapeHtml(sub.id) + '</strong> · ' + escapeHtml(typeLabel(type)) + '</div>' +
+      '<div class="muted">' + escapeHtml(fmtDate(sub.created_at)) + ' · language filled: ' + escapeHtml(sub.language || '—') + '</div>';
+
+    pdfLink.setAttribute('href', '/api/admin/submissions/' + sub.id + '/pdf');
+
+    detailTbody.innerHTML = '';
+    var rows = [];
+
+    if (isRegistrySurvey(type) || type === 'advanced_edd' || type === 'basic_edd' || type === 'full_edd') {
+      if (type === 'advanced_edd') renderEddDetail(a, rows);
+      else if (type === 'basic_edd') renderBasicEddDetail(a, rows);
+      else if (type === 'full_edd') renderFullEddDetail(a, rows);
+      else renderRegistryDetail(a, type, rows);
+      rows.forEach(function (r) { detailTbody.appendChild(r); });
+      appendSignatureRow(a);
+      return;
+    }
+
+    rows.push(row(L.legalRepName, escapeHtml(a.legalRepName)));
+    rows.push(row(L.companyName, escapeHtml(a.companyName)));
+    rows.push(row(L.email, escapeHtml(a.email)));
+    rows.push(row(L.q1, fmtList(a.q1)));
+    if (a.q1_1 != null) rows.push(row(L.q1_1, escapeHtml(a.q1_1)));
+    rows.push(row(L.q2, escapeHtml(a.q2)));
+    if (a.q2_1) rows.push(row(L.q2_1, '<pre class="answer-pre">' + escapeHtml(a.q2_1) + '</pre>'));
+    rows.push(row(L.q3, fmtEntities(a.q3)));
+    rows.push(row(L.q4, escapeHtml(a.q4)));
+    if (a.q4_1 != null) rows.push(row(L.q4_1, fmtEntities(a.q4_1)));
+    rows.push(row(L.q5, '<pre class="answer-pre">' + escapeHtml(a.q5) + '</pre>'));
+    if (type === 'high') {
+      rows.push(row(L.q5_1, fmtDirectors(a.q5_1)));
+      rows.push(row(L.q5_2, fmtShareholders(a.q5_2)));
+      rows.push(row(L.q6, fmtUboHigh(a.q6)));
+    } else {
+      rows.push(row(L.q6, fmtUboMedium(a.q6)));
+    }
+    rows.push(row(L.q7, escapeHtml(a.q7)));
+    rows.push(row(L.q8, escapeHtml(a.q8)));
+    rows.forEach(function (r) { detailTbody.appendChild(r); });
+    appendSignatureRow(a);
+  }
+
+  function appendSignatureRow(a) {
+    if (!a.signature) return;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<th>Signature</th><td><img alt="Signature" class="signature-image"></td>';
+    tr.querySelector('img').src = a.signature;
+    detailTbody.appendChild(tr);
+  }
+
+  // ---- Init ----
+  checkAuth();
+})();
+
+</script>
+</body>
+</html>
