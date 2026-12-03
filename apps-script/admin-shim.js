@@ -1,7 +1,8 @@
 // Runs in the Apps Script admin page before the website's admin.js (unchanged apart
 // from file links, see build.js). It answers admin.js's /api/admin/* requests with
 // google.script.run calls to Code.gs, turns the PDF and CSV links into downloads,
-// loads photo thumbnails from Drive and adds "Download all (ZIP)".
+// loads photo thumbnails from Drive and adds "Download all (ZIP)". Instead of the
+// website's login it asks for the admin password (checked by Code.gs).
 (function () {
   function call(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
@@ -27,7 +28,17 @@
     var m;
     var p;
     if (path === '/api/admin/me') {
-      p = call('adminMe').then(function (email) { return { authenticated: true, email: email, allowedDomains: [] }; });
+      // admin.js waits here until the password is accepted.
+      p = call('adminMe').then(function (me) {
+        return (me.unlocked ? Promise.resolve() : passwordGate(me)).then(function () {
+          return { authenticated: true, email: me.email, allowedDomains: [] };
+        });
+      });
+    } else if (path === '/api/admin/logout') {
+      p = call('adminLogout').then(function () {
+        call('adminMe').then(function (me) { passwordGate(me).then(reopen); });
+        return { ok: true };
+      });
     } else if (path === '/api/admin/submissions') {
       p = call('adminList', u.searchParams.get('type') || '', u.searchParams.get('q') || '')
         .then(function (subs) { return { submissions: subs }; });
@@ -48,8 +59,69 @@
     });
   };
 
+  // The admin password screen; resolves once Code.gs accepts the password.
+  var gate = null;
+  function passwordGate(me) {
+    if (gate) return gate.promise;
+    var main = document.getElementById('main-view');
+    var mainWasHidden = main.hidden;
+    main.hidden = true;
+    var box = document.createElement('form');
+    box.className = 'login-form';
+    box.innerHTML =
+      '<p class="login-google-user"></p>' +
+      '<label class="login-label">Admin password <input type="password" autocomplete="current-password" required></label>' +
+      '<button type="submit" class="btn btn-primary">Log in</button>' +
+      '<p class="error-message" hidden></p>';
+    box.querySelector('.login-google-user').textContent = 'Signed in as ' + me.email;
+    var input = box.querySelector('input');
+    var error = box.querySelector('.error-message');
+    var button = box.querySelector('button');
+    function fail(text) { error.textContent = text; error.hidden = false; }
+    if (!me.configured) {
+      fail('No admin password is set yet. Add the script property ADMIN_PASSWORD in the Apps Script project (Project Settings → Script properties), then reload this page.');
+      input.disabled = button.disabled = true;
+    }
+    document.querySelector('.page').appendChild(box);
+    input.focus();
+    gate = {};
+    gate.promise = new Promise(function (resolve) {
+      box.addEventListener('submit', function (e) {
+        e.preventDefault();
+        button.disabled = true;
+        error.hidden = true;
+        call('adminLogin', input.value).then(function () {
+          box.remove();
+          gate = null;
+          main.hidden = mainWasHidden;
+          resolve();
+        }, function (err) {
+          button.disabled = false;
+          input.value = '';
+          input.focus();
+          fail(String((err && err.message) || err));
+        });
+      });
+    });
+    return gate.promise;
+  }
+
+  // Back to the list after logging in again (logout or an expired session).
+  function reopen() {
+    document.getElementById('login-view').hidden = true;
+    document.getElementById('main-view').hidden = false;
+    document.getElementById('logout-btn').hidden = false;
+    document.getElementById('list-view').hidden = false;
+    document.getElementById('detail-view').hidden = true;
+    document.getElementById('refresh-btn').click();
+  }
+
   function showError(err) {
     var msg = String((err && err.message) || err);
+    if (msg === 'Password required') {
+      call('adminMe').then(function (me) { passwordGate(me).then(reopen); });
+      return;
+    }
     var bar = document.getElementById('shim-error');
     if (!bar) {
       bar = document.createElement('p');

@@ -320,7 +320,7 @@ var ID_PREFIX = { basic_edd: 'B', advanced_edd: 'A', full_edd: 'F' };
 
 // The caller's email, if they may use the admin panel: a corporate account running
 // the script as itself (in the public deployment the script runs as its owner).
-function adminUser_() {
+function adminIdentity_() {
   var active = Session.getActiveUser().getEmail();
   var domain = (String(active).split('@')[1] || '').toLowerCase();
   if (!active || active !== Session.getEffectiveUser().getEmail() || ADMIN_DOMAINS.indexOf(domain) < 0) {
@@ -329,8 +329,60 @@ function adminUser_() {
   return active;
 }
 
+// ...who has also entered the admin password in the last ADMIN_SESSION_HOURS.
+function adminUser_() {
+  var email = adminIdentity_();
+  var pw = adminPassword_();
+  if (!pw.hash || CacheService.getUserCache().get('adminSession') !== pw.hash) throw new Error('Password required');
+  return email;
+}
+
+// Admin password: set ADMIN_PASSWORD in Project Settings → Script properties. It is
+// replaced by a salted hash (ADMIN_PASSWORD_HASH/_SALT) the next time anyone opens
+// the panel; setting ADMIN_PASSWORD again changes it and ends every open session.
+var ADMIN_SESSION_HOURS = 8;
+var ADMIN_MAX_FAILS = 5; // then 15 minutes locked out, per user
+
+function sha256_(s) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8));
+}
+
+function adminPassword_() {
+  var props = PropertiesService.getScriptProperties();
+  var plain = props.getProperty('ADMIN_PASSWORD');
+  if (plain) {
+    var salt = Utilities.getUuid();
+    props.setProperties({ ADMIN_PASSWORD_SALT: salt, ADMIN_PASSWORD_HASH: sha256_(salt + plain) });
+    props.deleteProperty('ADMIN_PASSWORD');
+  }
+  return { salt: props.getProperty('ADMIN_PASSWORD_SALT'), hash: props.getProperty('ADMIN_PASSWORD_HASH') };
+}
+
+function adminLogin(password) {
+  adminIdentity_();
+  var pw = adminPassword_();
+  if (!pw.hash) throw new Error('No admin password is set');
+  var cache = CacheService.getUserCache();
+  var fails = Number(cache.get('adminFails')) || 0;
+  if (fails >= ADMIN_MAX_FAILS) throw new Error('Too many attempts. Try again in 15 minutes.');
+  Utilities.sleep(300);
+  if (sha256_(pw.salt + String(password || '')) !== pw.hash) {
+    cache.put('adminFails', String(fails + 1), 15 * 60);
+    throw new Error('Invalid password');
+  }
+  cache.remove('adminFails');
+  cache.put('adminSession', pw.hash, ADMIN_SESSION_HOURS * 3600);
+  return true;
+}
+
+function adminLogout() {
+  adminIdentity_();
+  CacheService.getUserCache().remove('adminSession');
+  return true;
+}
+
 function adminPage_() {
-  try { adminUser_(); } catch (e) {
+  try { adminIdentity_(); } catch (e) {
     return HtmlService.createHtmlOutput('<p style="font-family:sans-serif">Not found.</p>').setTitle('Plata Negocios');
   }
   return HtmlService.createHtmlOutput(loadPage_('admin.html'))
@@ -398,7 +450,12 @@ function adminLoad_(id) {
   return adminRecord_(loc.type, header, values, loc.row);
 }
 
-function adminMe() { return adminUser_(); }
+function adminMe() {
+  var email = adminIdentity_();
+  var pw = adminPassword_();
+  var unlocked = !!pw.hash && CacheService.getUserCache().get('adminSession') === pw.hash;
+  return { email: email, configured: !!pw.hash, unlocked: unlocked };
+}
 
 // Newest first; q searches the full answers (like the website's deep search).
 function adminList(type, q) {

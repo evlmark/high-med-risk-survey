@@ -75,7 +75,7 @@ function write(page, html) {
   const page = 'admin.html';
   let html = read(page);
   const extraCss = [
-    '#logout-btn, #login-view { display: none !important; }',
+    '#login-view { display: none !important; }',
     '.admin-table th:nth-child(6), .admin-table td:nth-child(6) { display: none; }', // Email: the EDD surveys have none
     '.is-busy { opacity: .65; pointer-events: none; }',
   ].join('\n');
