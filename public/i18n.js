@@ -363,7 +363,10 @@
       'err.bedd.pep': 'Pregunta 13: seleccione Sí o No.',
 
       'success.title': '¡Gracias!',
-      'success.message': 'Su información se ha enviado correctamente.'
+      'success.message': 'Su información se ha enviado correctamente.',
+
+      'home.title': 'Plata Negocios',
+      'home.message': 'Para llenar el cuestionario, abra el enlace que le envió su ejecutivo de Plata.'
     },
 
     en: {
@@ -705,7 +708,10 @@
       'err.bedd.pep': 'Question 13: select Yes or No.',
 
       'success.title': 'Thank you!',
-      'success.message': 'Your information has been submitted successfully.'
+      'success.message': 'Your information has been submitted successfully.',
+
+      'home.title': 'Plata Negocios',
+      'home.message': 'To fill in the questionnaire, open the link your Plata representative sent you.'
     }
   };
 

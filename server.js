@@ -115,6 +115,13 @@ app.get('/edd/:form', eddDriveCsp, function (req, res, next) {
   });
 });
 
+// The bare domain (plata-negocios.info forwards here): a short note, no links to the
+// questionnaires, which clients get from their representative.
+app.get('/', function (req, res) {
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'public', 'home.html'));
+});
+
 app.use(express.static(path.join(__dirname, 'public'), {
   dotfiles: 'deny',
   index: false, // no directory listing / implicit index.html at "/"

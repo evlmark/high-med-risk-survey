@@ -121,7 +121,7 @@ const regAnswers = (extra) => Object.assign({
 
   // ---- only ./public is reachable over HTTP ----
   for (const [p, want] of [
-    ['/', 404], ['/medium.html', 200], ['/high.html', 200], ['/admin.html', 200],
+    ['/', 200], ['/medium.html', 200], ['/high.html', 200], ['/admin.html', 200],
     ['/new-company.html', 200], ['/existing-company.html', 200], ['/survey-registry.js', 200],
     ['/success.html', 200], ['/styles.css', 200], ['/logo.png', 200], ['/survey.js', 200],
     ['/server.js', 404], ['/db.js', 404], ['/auth.js', 404], ['/pdf.js', 404],
