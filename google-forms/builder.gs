@@ -1,19 +1,20 @@
-// Creates the Basic EDD and Advanced EDD Google Forms (ES + EN) from SPEC below.
+// Creates the Basic EDD, Advanced EDD and combined Basic + Advanced EDD Google Forms
+// (ES + EN) from SPEC below.
 //
 // How to run:
-//   1. Advanced EDD needs file upload questions, which Apps Script can neither
+//   1. Advanced EDD (and the combined form) needs file upload questions, which Apps Script can neither
 //      create nor duplicate (it can only rename and move them). Make a blank Google
 //      Form with 6 questions of type "File upload" (required, any file type, up to
 //      10 files, 10 MB per file; the editor's Duplicate button is quickest) and put
 //      its ID (from the URL: /forms/d/<ID>/edit) into TEMPLATE_FORM_ID. The script
 //      copies that form and moves one upload question to each place a document is
 //      needed.
-//   2. Run createEddForms() for both questionnaires, or createEddForms('basic') /
-//      createEddForms('advanced') for one. It fills the Drive folder FOLDER_NAME
+//   2. Run createEddForms() for all questionnaires, or createEddForms('basic') /
+//      createEddForms('advanced') / createEddForms('full') for one. It fills the Drive folder FOLDER_NAME
 //      (made if missing) with the forms and one response spreadsheet per
 //      questionnaire (its ES and EN forms answer on separate tabs), replacing
 //      earlier files of the same name, and logs every link.
-//   3. Open each new Advanced EDD form in the editor once (by hand: Apps Script has
+//   3. Open each new form with uploads (Advanced, Basic + Advanced) in the editor once (by hand: Apps Script has
 //      no API for either step). A copied form loses its upload folder, so click
 //      "Restore" in the "Missing File Upload folders" dialog; until then the form
 //      shows as closed. Then, in Settings → Responses → File upload, raise "Total
@@ -54,6 +55,11 @@ function createEddForms(only) {
   });
   Logger.log(log.join('\n'));
 }
+
+// The editor's Run button cannot pass arguments; these run one questionnaire.
+function createBasicEddForms() { createEddForms('basic'); }
+function createAdvancedEddForms() { createEddForms('advanced'); }
+function createFullEddForms() { createEddForms('full'); }
 
 // Fails early, with a readable message, if the upload template is missing or short.
 function checkTemplate(needed) {

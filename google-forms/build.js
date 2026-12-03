@@ -1,6 +1,7 @@
 // Builds google-forms/CreateEddForms.gs: a Google Apps Script that recreates the
-// Basic EDD and Advanced EDD questionnaires as Google Forms (one ES and one EN
-// form each, both writing to one spreadsheet per questionnaire).
+// Basic EDD, Advanced EDD and combined Basic + Advanced EDD questionnaires as
+// Google Forms (one ES and one EN form each, both writing to one spreadsheet per
+// questionnaire).
 //
 // Question texts come straight from public/i18n.js and countries from
 // public/countries.js, so the forms say exactly what the web surveys say.
@@ -221,9 +222,57 @@ function advancedEdd(lang) {
   };
 }
 
+// "4. Title" → "13. Title": the combined questionnaire renumbers the Advanced part.
+function renumber(items, map) {
+  return items.map((it) => {
+    if (!it.title) return it;
+    const m = it.title.match(/^(\d+(?:\.\d+)?)\./);
+    return m && map[m[1]] ? Object.assign({}, it, { title: map[m[1]] + it.title.slice(m[1].length) }) : it;
+  });
+}
+
+// Basic + Advanced EDD in one form, like public/full-edd.html: the Basic questions
+// keep 1–11, the Advanced documents follow as 12–15, then the declarations (16–17)
+// and the signature once at the end.
+function fullEdd(lang) {
+  const t = (k) => ctx.I18N.t(k, lang);
+  const X = EXTRA[lang];
+  const basic = basicEdd(lang);
+  const advanced = advancedEdd(lang);
+  const endOfBasic = basic.items.findIndex((it) => it.type === 'section' && it.key === 'declarations');
+  // After the last UBO the form goes on to the documents instead of the declarations.
+  const basicItems = basic.items.slice(0, endOfBasic).map((it) => (it.choices && Array.isArray(it.choices)
+    ? Object.assign({}, it, { choices: it.choices.map((c) => (c && c.goTo === 'declarations' ? { label: c.label, goTo: 'documents' } : c)) })
+    : it));
+  // Advanced without its name questions (asked in Basic) and its own declarations.
+  const docsStart = 2;
+  const docsEnd = advanced.items.findIndex((it) => it.title === t('edd.oath.title'));
+  const docItems = renumber(advanced.items.slice(docsStart, docsEnd), { 3: '12', 4: '13', '4.1': '13.1', 5: '14', 6: '15' });
+  const yes = t('opt.yes');
+  const no = t('opt.no');
+  return {
+    fileName: 'Basic + Advanced EDD — ' + lang.toUpperCase(),
+    sheetTab: lang.toUpperCase(),
+    title: t('app.title.edd'),
+    confirmation: basic.confirmation,
+    needsUpload: true,
+    lists: basic.lists,
+    items: basicItems.concat(
+      [{ type: 'section', key: 'documents', title: '' }],
+      docItems,
+      renumber([
+        { type: 'mc', title: t('bedd.oath.title'), required: true, choices: [yes, no] },
+        { type: 'mc', title: t('bedd.pep.title'), required: true, choices: [yes, no] },
+      ], { 12: '16', 13: '17' }),
+      [{ type: 'text', title: X.signature, help: X.signatureHelp, required: true }],
+    ),
+  };
+}
+
 const SPEC = [
   { key: 'basic', sheetName: 'Basic EDD ($250K–$1M) — respuestas', forms: [basicEdd('es'), basicEdd('en')] },
   { key: 'advanced', sheetName: 'Advanced EDD ($1M–$10M) — respuestas', forms: [advancedEdd('es'), advancedEdd('en')] },
+  { key: 'full', sheetName: 'Basic + Advanced EDD — respuestas', forms: [fullEdd('es'), fullEdd('en')] },
 ];
 
 const builder = fs.readFileSync(path.join(__dirname, 'builder.gs'), 'utf8');
