@@ -8,11 +8,17 @@
 // Setup: paste this file into an Apps Script project (with SOURCE pointing at the
 // commit to serve) → Deploy → New deployment → Web app, "Execute as: Me", "Who has
 // access: Anyone". Links: <web app URL>?form=basic | advanced | full, optionally
-// &lang=en. The first response creates the Drive folder ROOT_NAME with one
-// spreadsheet ("respuestas", a tab per questionnaire) and a folder per response.
+// &lang=en. setup() (or the first response) creates the folder ROOT_NAME inside
+// PARENT_ID with one spreadsheet (a tab per questionnaire) and a folder per response.
+//
+// The corporate policy only allows "Anyone" for files in the shared drive IT made
+// for this (PARENT_ID), so the script project itself must live there too. Analysts
+// see responses and documents as members of that shared drive.
 
 var SOURCE = 'https://raw.githubusercontent.com/evlmark/high-med-risk-survey/PASTE_COMMIT_SHA_HERE/apps-script/dist/';
 var ROOT_NAME = 'Plata EDD — respuestas web';
+// Shared drive "ext_Platform App" (or any folder ID); '' = the owner's My Drive.
+var PARENT_ID = '0AFN8rdX3vOQhUk9PVA';
 var TIME_ZONE = 'America/Mexico_City';
 
 var PAGES = {
@@ -195,19 +201,23 @@ function appendRow_(sheet, row) {
 
 // ---- Drive and Sheets ----
 
+// Property names include PARENT_ID, so changing it starts a new folder and
+// spreadsheet there instead of writing to the old ones.
+function propKey_(name) { return PARENT_ID ? name + ':' + PARENT_ID : name; }
+
 function rootFolder_() {
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty('rootFolderId');
+  var id = props.getProperty(propKey_('rootFolderId'));
   if (id) {
     try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { /* deleted: make a new one */ }
   }
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    id = props.getProperty('rootFolderId');
+    id = props.getProperty(propKey_('rootFolderId'));
     if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* fall through */ } }
-    var folder = DriveApp.createFolder(ROOT_NAME);
-    props.setProperty('rootFolderId', folder.getId());
+    var folder = PARENT_ID ? DriveApp.getFolderById(PARENT_ID).createFolder(ROOT_NAME) : DriveApp.createFolder(ROOT_NAME);
+    props.setProperty(propKey_('rootFolderId'), folder.getId());
     return folder;
   } finally {
     lock.releaseLock();
@@ -223,12 +233,12 @@ function childFolder_(parent, name) {
 function surveySheet_(tabName) {
   var props = PropertiesService.getScriptProperties();
   var book = null;
-  var id = props.getProperty('spreadsheetId');
+  var id = props.getProperty(propKey_('spreadsheetId'));
   if (id) { try { book = SpreadsheetApp.openById(id); } catch (e) { book = null; } }
   if (!book) {
     book = SpreadsheetApp.create(ROOT_NAME);
     DriveApp.getFileById(book.getId()).moveTo(rootFolder_());
-    props.setProperty('spreadsheetId', book.getId());
+    props.setProperty(propKey_('spreadsheetId'), book.getId());
     book.getSheets()[0].setName(tabName);
   }
   return book.getSheetByName(tabName) || book.insertSheet(tabName);
@@ -252,6 +262,6 @@ function setup() {
   } finally {
     lock.releaseLock();
   }
-  var book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('spreadsheetId'));
+  var book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty(propKey_('spreadsheetId')));
   Logger.log('Folder: ' + folder.getUrl() + '\nSpreadsheet: ' + book.getUrl());
 }
