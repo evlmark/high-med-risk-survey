@@ -12,7 +12,9 @@
 //   they work whatever Google accounts the browser is signed in to (opening the web
 //   app itself while signed in to an account without access fails with a Drive error).
 (function () {
-  var PARALLEL_UPLOADS = 3;
+  // Each upload is one Apps Script call of a few seconds (mostly Drive), so several
+  // run at once; Apps Script allows 30 simultaneous executions per script.
+  var PARALLEL_UPLOADS = 6;
 
   // ?lang=es|en picks the language (i18n.js reads it from localStorage).
   try {
@@ -67,6 +69,13 @@
     return Promise.all(workers);
   }
 
+  // Progress on the submit button, so a long upload does not look stuck.
+  function progress(key, vars) {
+    var btn = document.querySelector('#survey-form button[type="submit"]');
+    if (!btn || !window.I18N) return;
+    btn.textContent = window.I18N.t(key).replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+  }
+
   window.EDD_SUBMIT = function (url, init) {
     var payload = JSON.parse(init.body);
     var answers = payload.answers;
@@ -76,14 +85,18 @@
       files.push({ fileName: 'signature.png', mimeType: 'image/png', fileBase64: signature.split(',')[1], isSignature: true });
     }
 
+    var done = 0;
+    if (files.length) progress('btn.uploading', { done: 0, total: files.length });
     return call('beginSubmission', payload.surveyType, answers.companyName || '').then(function (token) {
       return pool(files, PARALLEL_UPLOADS, function (f) {
         return call('uploadFile', token, f.fileName, f.mimeType, f.fileBase64).then(function (saved) {
           delete f.fileBase64;
           f.fileUrl = saved.url;
           if (f.isSignature) answers.signature = saved.url;
+          progress('btn.uploading', { done: ++done, total: files.length });
         });
       }).then(function () {
+        progress('btn.finishing');
         return call('finishSubmission', token, payload);
       });
     }).then(function () {
