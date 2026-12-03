@@ -22,7 +22,9 @@
 //      "Restore" in the "Missing File Upload folders" dialog; until then the form
 //      shows as closed. Then, in Settings → Responses → File upload, raise "Total
 //      size limit for all uploaded files" from 1 GB to 10 GB: a single response
-//      can reach 600 MB.
+//      can reach 600 MB. Changing the limit often brings the "Missing File Upload
+//      folders" dialog back: click "Restore" again, then reload the editor and
+//      check that the dialog stays away (else the form silently stays closed).
 
 var TEMPLATE_FORM_ID = 'PASTE_TEMPLATE_FORM_ID_HERE';
 var FOLDER_NAME = 'Plata EDD — Google Forms';
