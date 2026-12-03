@@ -939,6 +939,43 @@ textarea:focus {
   border-radius: 8px;
 }
 
+.login-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#google-signin { min-height: 44px; }
+
+.login-google-user {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #222;
+}
+
+.login-link {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #3A4E99;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-user-email {
+  font-size: 0.85rem;
+  color: #555;
+}
+
 .login-label input:focus {
   outline: none;
   border-color: #3A4E99;

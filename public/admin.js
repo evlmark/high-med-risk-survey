@@ -7,6 +7,12 @@
   var logoutBtn = document.getElementById('logout-btn');
   var loginForm = document.getElementById('login-form');
   var loginError = document.getElementById('login-error');
+  var googleSignin = document.getElementById('google-signin');
+  var googleUser = document.getElementById('google-user');
+  var googleEmail = document.getElementById('google-email');
+  var googleSwitch = document.getElementById('google-switch');
+  var loginDomains = document.getElementById('login-domains');
+  var adminUserEmail = document.getElementById('admin-user-email');
   var listTable = document.getElementById('list-table');
   var listTbody = document.getElementById('list-tbody');
   var listEmpty = document.getElementById('list-empty');
@@ -114,11 +120,15 @@
     loginView.hidden = false;
     mainView.hidden = true;
     logoutBtn.hidden = true;
+    adminUserEmail.hidden = true;
+    startGoogleSignIn();
   }
-  function showMain() {
+  function showMain(email) {
     loginView.hidden = true;
     mainView.hidden = false;
     logoutBtn.hidden = false;
+    adminUserEmail.textContent = email || '';
+    adminUserEmail.hidden = !email;
     showList();
     loadList(currentFilter);
   }
@@ -132,34 +142,133 @@
   }
 
   // ---- Auth ----
+  // Login takes a corporate Google account (Google Identity Services gives an ID
+  // token that the server verifies) and the admin password.
+  var authConfig = null;     // { googleClientId, allowedDomains } from /api/admin/me
+  var googleCredential = null;
+  var googleReady = false;
+
+  function showLoginError(text) {
+    loginError.textContent = text;
+    loginError.hidden = !text;
+  }
+
+  // Payload of a JWT, for showing who signed in. The server does the real check.
+  function jwtClaims(token) {
+    try {
+      var b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(atob(b64).split('').map(function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join('')));
+    } catch (e) { return {}; }
+  }
+
+  function setGoogleCredential(token) {
+    googleCredential = token;
+    var email = token ? (jwtClaims(token).email || '') : '';
+    googleEmail.textContent = email;
+    googleUser.hidden = !token;
+    googleSignin.hidden = !!token;
+  }
+
+  function onGoogleCredential(response) {
+    var claims = jwtClaims(response.credential);
+    var domain = String(claims.email || '').split('@')[1] || '';
+    var domains = (authConfig && authConfig.allowedDomains) || [];
+    if (domains.length && domains.indexOf(domain.toLowerCase()) < 0) {
+      setGoogleCredential(null);
+      showLoginError('This Google account is not allowed. Use your corporate account (' + domainList() + ').');
+      return;
+    }
+    showLoginError('');
+    setGoogleCredential(response.credential);
+    document.getElementById('admin-password').focus();
+  }
+
+  function domainList() {
+    return ((authConfig && authConfig.allowedDomains) || []).map(function (d) { return '@' + d; }).join(', ');
+  }
+
+  // Waits for the Google script (loaded async) and draws the sign-in button.
+  function startGoogleSignIn(attempt) {
+    attempt = attempt || 0;
+    if (googleCredential || !authConfig) return;
+    if (!(window.google && google.accounts && google.accounts.id)) {
+      if (attempt > 100) showLoginError('Could not load Google sign-in. Check the connection and reload the page.');
+      else setTimeout(function () { startGoogleSignIn(attempt + 1); }, 100);
+      return;
+    }
+    if (!googleReady) {
+      google.accounts.id.initialize({
+        client_id: authConfig.googleClientId,
+        callback: onGoogleCredential,
+        hd: (authConfig.allowedDomains || [])[0],
+        ux_mode: 'popup',
+      });
+      googleReady = true;
+    }
+    googleSignin.innerHTML = '';
+    google.accounts.id.renderButton(googleSignin, { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+  }
+
   function checkAuth() {
     api('/api/admin/me').then(function (r) {
-      if (r.body && r.body.authenticated) showMain();
+      authConfig = r.body || {};
+      loginDomains.textContent = domainList() ? '(' + domainList() + ')' : '';
+      if (r.body && r.body.authenticated) showMain(r.body.email);
       else showLogin();
-    }).catch(showLogin);
+    }).catch(function () {
+      showLogin();
+      showLoginError('Could not reach the server.');
+    });
   }
+
+  googleSwitch.addEventListener('click', function () {
+    setGoogleCredential(null);
+    showLoginError('');
+    startGoogleSignIn();
+  });
+
+  var LOGIN_ERRORS = {
+    google_invalid: 'Google sign-in expired or is invalid. Sign in with Google again.',
+    google_not_allowed: 'This Google account is not allowed to open the admin panel.',
+    google_unreachable: 'Could not verify the Google account right now. Try again in a minute.',
+    'invalid password': 'Invalid password.',
+    'ADMIN_PASSWORD is not configured on the server': 'Server is missing ADMIN_PASSWORD configuration.',
+    'too many login attempts, please try again later': 'Too many attempts. Try again in 15 minutes.',
+  };
 
   loginForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    loginError.hidden = true;
+    showLoginError('');
+    if (!googleCredential) {
+      showLoginError('Sign in with your corporate Google account first.');
+      return;
+    }
     var pw = document.getElementById('admin-password').value;
-    api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: pw }) }).then(function (r) {
+    api('/api/admin/login', { method: 'POST', body: JSON.stringify({ credential: googleCredential, password: pw }) }).then(function (r) {
       if (r.ok) {
         document.getElementById('admin-password').value = '';
-        showMain();
-      } else {
-        loginError.textContent = r.body && r.body.error === 'ADMIN_PASSWORD is not configured on the server'
-          ? 'Server is missing ADMIN_PASSWORD configuration.'
-          : 'Invalid password.';
-        loginError.hidden = false;
+        setGoogleCredential(null);
+        showMain(r.body.email);
+        return;
       }
+      var code = r.body && r.body.error;
+      // A refused or expired Google token has to be replaced by a new sign-in.
+      if (code === 'google_invalid' || code === 'google_not_allowed') {
+        setGoogleCredential(null);
+        startGoogleSignIn();
+      }
+      showLoginError(LOGIN_ERRORS[code] || 'Could not log in (' + r.status + ').');
     }).catch(function () {
-      loginError.textContent = 'Could not reach the server.';
-      loginError.hidden = false;
+      showLoginError('Could not reach the server.');
     });
   });
 
   logoutBtn.addEventListener('click', function () {
+    if (window.google && google.accounts && google.accounts.id) {
+      try { google.accounts.id.disableAutoSelect(); } catch (err) { /* ignore */ }
+    }
     api('/api/admin/logout', { method: 'POST' }).then(showLogin).catch(showLogin);
   });
 

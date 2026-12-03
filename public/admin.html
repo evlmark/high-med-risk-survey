@@ -12,14 +12,25 @@
       <img class="logo" src="logo.png" alt="Plata Negocios">
       <div class="header-top">
         <h1>Survey Admin</h1>
-        <button type="button" class="btn btn-secondary" id="logout-btn" hidden>Log out</button>
+        <div class="admin-user">
+          <span class="admin-user-email" id="admin-user-email" hidden></span>
+          <button type="button" class="btn btn-secondary" id="logout-btn" hidden>Log out</button>
+        </div>
       </div>
     </header>
 
     <!-- Login view -->
     <div id="login-view" hidden>
       <form id="login-form" class="login-form">
-        <label class="login-label">Admin password
+        <div class="login-step">
+          <span class="login-label">1. Corporate Google account <span id="login-domains"></span></span>
+          <div id="google-signin"></div>
+          <p class="login-google-user" id="google-user" hidden>
+            <span id="google-email"></span>
+            <button type="button" class="login-link" id="google-switch">Use another account</button>
+          </p>
+        </div>
+        <label class="login-label">2. Admin password
           <input type="password" id="admin-password" autocomplete="current-password" required>
         </label>
         <button type="submit" class="btn btn-primary">Log in</button>
@@ -78,6 +89,7 @@
       </div>
     </div>
   </div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="countries.js"></script>
   <script src="admin.js"></script>
 </body>

@@ -39,7 +39,7 @@ npm start
 - Basic EDD: **http://localhost:3333/basic-edd.html**
 - Advanced EDD: **http://localhost:3333/advanced-edd.html**
 - Basic + Advanced EDD: **http://localhost:3333/full-edd.html**
-- Админка: **http://localhost:3333/admin.html** (пароль — значение `ADMIN_PASSWORD`)
+- Админка: **http://localhost:3333/admin.html** (корпоративный Google-аккаунт + пароль из `ADMIN_PASSWORD`; `http://localhost:3333` должен быть в Authorized JavaScript origins OAuth-клиента)
 
 ## 5. Тесты
 

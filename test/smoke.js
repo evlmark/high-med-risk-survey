@@ -39,6 +39,31 @@ class FakePool {
 const pgPath = require.resolve('pg', { paths: [ROOT] });
 require.cache[pgPath] = { id: pgPath, filename: pgPath, loaded: true, exports: { Pool: FakePool } };
 
+// Stand-in for Google's tokeninfo endpoint: the credential string names the account.
+const http = require('http');
+const GOOGLE_PORT = Number(process.env.TEST_PORT || 3999) + 1;
+const FAKE_ACCOUNTS = {
+  'cred-admin-dif-tech-000000': { email: 'admin@dif.tech', hd: 'dif.tech' },
+  'cred-consumer-gmail-00000000': { email: 'someone@gmail.com' },
+  'cred-lookalike-no-hd-000000': { email: 'fake@dif.tech' }, // consumer account on a corp address
+  'cred-other-client-0000000000': { email: 'admin@dif.tech', hd: 'dif.tech', aud: 'someone-else' },
+  'cred-expired-0000000000000000': { email: 'admin@dif.tech', hd: 'dif.tech', exp: 1 },
+};
+http.createServer((req, res) => {
+  const token = new URL(req.url, 'http://x').searchParams.get('id_token');
+  const acct = FAKE_ACCOUNTS[token];
+  if (!acct) { res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end('{"error":"invalid_token"}'); }
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(Object.assign({
+    iss: 'https://accounts.google.com', aud: 'test-client-id', email_verified: 'true',
+    exp: String(Math.floor(Date.now() / 1000) + 3600),
+  }, acct)));
+}).listen(GOOGLE_PORT, '127.0.0.1');
+process.env.GOOGLE_TOKENINFO_URL = 'http://127.0.0.1:' + GOOGLE_PORT + '/tokeninfo';
+process.env.GOOGLE_CLIENT_ID = 'test-client-id';
+process.env.ALLOWED_EMAIL_DOMAINS = 'dif.tech,bancoplata.mx';
+const GOOD_CRED = 'cred-admin-dif-tech-000000';
+
 process.env.PORT = process.env.TEST_PORT || '3999';
 process.env.ADMIN_PASSWORD = 'test-password-123';
 process.env.SESSION_SECRET = 'fixed-test-secret';
@@ -308,8 +333,29 @@ const regAnswers = (extra) => Object.assign({
     })).status === 413, '');
 
   // ---- download headers must stay ASCII (HTTP/2-safe) ----
-  const login = await post('/api/admin/login', { password: 'test-password-123' }, '203.0.113.12');
+  // ---- admin login: corporate Google account + password ----
+  const loginAs = (credential, password) => post('/api/admin/login', { credential, password }, '203.0.113.' + (20 + (++ipSeq % 200)));
+  check('login: password alone refused', (await post('/api/admin/login', { password: 'test-password-123' })).status === 401, '');
+  check('login: gmail account refused', (await loginAs('cred-consumer-gmail-00000000', 'test-password-123')).status === 403, '');
+  check('login: corp address without Workspace refused', (await loginAs('cred-lookalike-no-hd-000000', 'test-password-123')).status === 403, '');
+  check('login: token for another client refused', (await loginAs('cred-other-client-0000000000', 'test-password-123')).status === 401, '');
+  check('login: expired token refused', (await loginAs('cred-expired-0000000000000000', 'test-password-123')).status === 401, '');
+  check('login: unknown token refused', (await loginAs('cred-forged-00000000000000000', 'test-password-123')).status === 401, '');
+  check('login: corp account + wrong password refused', (await loginAs(GOOD_CRED, 'nope')).status === 401, '');
+  const oldStyle = 'admin_session=' + (Date.now() + 3600e3) + '.' + require('crypto').createHmac('sha256', 'fixed-test-secret').update(String(Date.now() + 3600e3)).digest('base64url');
+  check('login: old password-only session cookie no longer works',
+    (await fetch(BASE + '/api/admin/submissions', { headers: { cookie: oldStyle } })).status === 401, '');
+  const login = await loginAs(GOOD_CRED, 'test-password-123');
+  check('login: corp account + password accepted', login.status === 200 && JSON.parse(login.body).email === 'admin@dif.tech', login.status + ' ' + login.body);
   const cookie = login.headers.getSetCookie()[0].split(';')[0];
+  const me = await (await fetch(BASE + '/api/admin/me', { headers: { cookie } })).json();
+  check('me: shows the signed-in email', me.authenticated === true && me.email === 'admin@dif.tech' && me.googleClientId === 'test-client-id', JSON.stringify(me));
+  const adminPage = await fetch(BASE + '/admin.html');
+  const csp = adminPage.headers.get('content-security-policy') || '';
+  check('admin.html allows Google sign-in', /script-src[^;]*accounts\.google\.com\/gsi\/client/.test(csp) && /frame-src[^;]*accounts\.google\.com/.test(csp)
+    && adminPage.headers.get('cross-origin-opener-policy') === 'same-origin-allow-popups', csp);
+  const surveyCsp = (await fetch(BASE + '/medium.html')).headers.get('content-security-policy') || '';
+  check('survey pages keep the strict CSP', !/accounts\.google\.com/.test(surveyCsp), surveyCsp);
   const dl = await fetch(BASE + '/api/admin/files/5', { headers: { cookie } });
   const cd = dl.headers.get('content-disposition') || '';
   check('download 200 with bytes', dl.status === 200 && (await dl.arrayBuffer()).byteLength === 17, dl.status);
@@ -376,7 +422,7 @@ const regAnswers = (extra) => Object.assign({
   check('submit rate-limited', submitBlocked > 0, submitBlocked + ' of 12 blocked');
 
   const loginCodes = [];
-  for (let i = 0; i < 12; i++) loginCodes.push((await post('/api/admin/login', { password: 'wrong-' + i }, '203.0.113.11')).status);
+  for (let i = 0; i < 12; i++) loginCodes.push((await post('/api/admin/login', { credential: GOOD_CRED, password: 'wrong-' + i }, '198.51.100.11')).status);
   check('login rate-limited', loginCodes.includes(429), 'codes: ' + loginCodes.join(','));
   check('admin endpoint 401 without cookie', (await fetch(BASE + '/api/admin/submissions')).status === 401, '');
 

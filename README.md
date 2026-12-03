@@ -32,7 +32,9 @@
 
 ## Админка — `/admin.html`
 
-Вход по общему паролю из `ADMIN_PASSWORD`. Сессия — подписанная cookie на 12 часов.
+Вход в два шага: корпоративный Google-аккаунт (Workspace-домены из `ALLOWED_EMAIL_DOMAINS`, по умолчанию `dif.tech` и `bancoplata.mx`) и общий пароль из `ADMIN_PASSWORD`. Сервер сам проверяет Google ID-токен через Google. Личный Gmail не пройдёт, и аккаунт, зарегистрированный в Google на корпоративный адрес без Workspace, тоже. Сессия — подписанная cookie на 12 часов, в ней записан email админа. Email виден в шапке админки и пишется в лог сервера при каждом входе.
+
+Google-кнопка работает через OAuth-клиент `GOOGLE_CLIENT_ID`. В Google Cloud Console у этого клиента в **Authorized JavaScript origins** должен быть адрес сайта (`https://survey-empresa.up.railway.app`, для локального запуска — `http://localhost:3333`). Иначе Google покажет `origin_mismatch`.
 
 - **Список заявок** с фильтром по типу анкеты.
 - **Поиск** по ФИО, email, названию компании и **по всему тексту ответов**: поставщикам, клиентам, UBO, описанию бизнеса и т. д.
@@ -160,6 +162,9 @@ files (
 |---|---|---|
 | `DATABASE_URL` | да | Строка подключения к PostgreSQL |
 | `ADMIN_PASSWORD` | да | Пароль админки. Без него вход отключён |
+| `GOOGLE_CLIENT_ID` | нет | OAuth-клиент для входа через Google. По умолчанию — клиент `…fe45h` из проекта 151265251444 |
+| `ALLOWED_EMAIL_DOMAINS` | нет | Через запятую. По умолчанию `dif.tech,bancoplata.mx` |
+| `ADMIN_EMAILS` | нет | Через запятую. Если задан, войти могут только эти адреса (вдобавок к проверке домена) |
 | `SESSION_SECRET` | желательно | Ключ подписи cookie. Если не задан, используется `ADMIN_PASSWORD` |
 | `DATABASE_SSL` | нет | `true` / `false`. По умолчанию SSL выключен для localhost и `*.railway.internal` и включён для остальных хостов |
 | `PORT` | нет | Порт, по умолчанию 3333 |

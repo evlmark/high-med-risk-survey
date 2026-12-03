@@ -64,6 +64,26 @@ app.use('/api', function (req, res, next) {
   next();
 });
 
+// The admin page loads Google Identity Services (sign-in button in an iframe from
+// accounts.google.com). Only this page relaxes the CSP for it; Google's sign-in
+// popup also needs an opener policy that allows popups and a referrer that names
+// the origin.
+const adminPageCsp = helmet.contentSecurityPolicy({
+  useDefaults: true,
+  directives: {
+    upgradeInsecureRequests: null,
+    scriptSrc: ["'self'", 'https://accounts.google.com/gsi/client'],
+    frameSrc: ['https://accounts.google.com/gsi/'],
+    connectSrc: ["'self'", 'https://accounts.google.com/gsi/'],
+    styleSrc: ["'self'", 'https:', "'unsafe-inline'", 'https://accounts.google.com/gsi/style'],
+  },
+});
+app.get('/admin.html', adminPageCsp, function (req, res, next) {
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public'), {
   dotfiles: 'deny',
   index: false, // no directory listing / implicit index.html at "/"
@@ -251,16 +271,29 @@ app.post('/api/submit', submitLimiter, async function (req, res) {
 });
 
 // ---- Admin auth ----
-app.post('/api/admin/login', loginLimiter, function (req, res) {
-  const password = (req.body || {}).password;
+// Two factors: a corporate Google account (ID token from Google Identity Services)
+// and ADMIN_PASSWORD. The Google check comes first, so the password can only be
+// tried by someone already signed in to an allowed account.
+app.post('/api/admin/login', loginLimiter, async function (req, res) {
+  const body = req.body || {};
   if (!process.env.ADMIN_PASSWORD) {
     return res.status(500).json({ error: 'ADMIN_PASSWORD is not configured on the server' });
   }
-  if (!auth.checkPassword(password)) {
+  let email;
+  try {
+    email = await auth.verifyGoogleCredential(body.credential);
+  } catch (err) {
+    console.warn('[auth] Google sign-in refused:', err.message);
+    if (err.code === 'google_unreachable') return res.status(502).json({ error: 'google_unreachable' });
+    return res.status(err.code === 'google_not_allowed' ? 403 : 401).json({ error: err.code || 'google_invalid' });
+  }
+  if (!auth.checkPassword(body.password)) {
+    console.warn('[auth] wrong admin password for', email);
     return res.status(401).json({ error: 'invalid password' });
   }
-  auth.setSessionCookie(req, res);
-  res.json({ ok: true });
+  console.log('[auth] admin login:', email);
+  auth.setSessionCookie(req, res, email);
+  res.json({ ok: true, email: email });
 });
 
 app.post('/api/admin/logout', function (req, res) {
@@ -269,7 +302,13 @@ app.post('/api/admin/logout', function (req, res) {
 });
 
 app.get('/api/admin/me', function (req, res) {
-  res.json({ authenticated: auth.isAuthenticated(req) });
+  const email = auth.sessionEmail(req);
+  res.json({
+    authenticated: !!email,
+    email: email || null,
+    googleClientId: auth.GOOGLE_CLIENT_ID,
+    allowedDomains: auth.ALLOWED_DOMAINS,
+  });
 });
 
 // ---- Admin data ----

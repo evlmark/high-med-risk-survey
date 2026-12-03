@@ -38,6 +38,8 @@ git push -u origin main
 В том же разделе **Variables** добавь:
 
 - `ADMIN_PASSWORD` — **обязательно**. Пароль для входа в админку (придумай надёжный).
+- `ADMIN_EMAILS` — опционально. Список адресов через запятую, которым можно в админку. Без него войти может любой
+  корпоративный аккаунт из `ALLOWED_EMAIL_DOMAINS` (по умолчанию `dif.tech,bancoplata.mx`), если знает пароль.
 - `SESSION_SECRET` — опционально. Случайная строка для подписи cookie сессии (если не задать, используется
   `ADMIN_PASSWORD`).
 
@@ -62,7 +64,7 @@ git push -u origin main
 - **Basic EDD ($250,000 – $1,000,000)**: `https://<домен>/basic-edd.html`
 - **Advanced EDD ($1,000,000 – $10,000,000)**: `https://<домен>/advanced-edd.html`
 - **Basic + Advanced EDD (обе анкеты в одной)**: `https://<домен>/full-edd.html`
-- **Админка** (только для тебя): `https://<домен>/admin.html` — вход по `ADMIN_PASSWORD`.
+- **Админка** (только для тебя): `https://<домен>/admin.html` — вход через корпоративный Google-аккаунт + `ADMIN_PASSWORD`. Адрес сайта должен быть в Authorized JavaScript origins OAuth-клиента (см. README).
 
 Ссылки независимы: каждому клиенту отправляется своя. Все ответы стекаются в одну админку с фильтром по типу.
 
