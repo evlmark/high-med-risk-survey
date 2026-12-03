@@ -1357,6 +1357,8 @@ textarea:focus {
       'app.title.high': 'Preguntas adicionales',
       'btn.submit': 'Enviar',
       'btn.saving': 'Enviando…',
+      'btn.uploading': 'Subiendo archivos {done} de {total}…',
+      'btn.finishing': 'Guardando respuestas…',
       'btn.remove': 'Eliminar',
       'opt.yes': 'Sí',
       'opt.no': 'No',
@@ -1710,7 +1712,10 @@ textarea:focus {
       'err.bedd.pep': 'Pregunta 13: seleccione Sí o No.',
 
       'success.title': '¡Gracias!',
-      'success.message': 'Su información se ha enviado correctamente.'
+      'success.message': 'Su información se ha enviado correctamente.',
+
+      'home.title': 'Plata Negocios',
+      'home.message': 'Para llenar el cuestionario, abra el enlace que le envió su ejecutivo de Plata.'
     },
 
     en: {
@@ -1718,6 +1723,8 @@ textarea:focus {
       'app.title.high': 'Additional questions',
       'btn.submit': 'Submit',
       'btn.saving': 'Saving…',
+      'btn.uploading': 'Uploading files {done} of {total}…',
+      'btn.finishing': 'Saving answers…',
       'btn.remove': 'Remove',
       'opt.yes': 'Yes',
       'opt.no': 'No',
@@ -2052,7 +2059,10 @@ textarea:focus {
       'err.bedd.pep': 'Question 13: select Yes or No.',
 
       'success.title': 'Thank you!',
-      'success.message': 'Your information has been submitted successfully.'
+      'success.message': 'Your information has been submitted successfully.',
+
+      'home.title': 'Plata Negocios',
+      'home.message': 'To fill in the questionnaire, open the link your Plata representative sent you.'
     }
   };
 
@@ -2145,7 +2155,9 @@ textarea:focus {
 //   they work whatever Google accounts the browser is signed in to (opening the web
 //   app itself while signed in to an account without access fails with a Drive error).
 (function () {
-  var PARALLEL_UPLOADS = 3;
+  // Each upload is one Apps Script call of a few seconds (mostly Drive), so several
+  // run at once; Apps Script allows 30 simultaneous executions per script.
+  var PARALLEL_UPLOADS = 6;
 
   // ?lang=es|en picks the language (i18n.js reads it from localStorage).
   try {
@@ -2200,6 +2212,13 @@ textarea:focus {
     return Promise.all(workers);
   }
 
+  // Progress on the submit button, so a long upload does not look stuck.
+  function progress(key, vars) {
+    var btn = document.querySelector('#survey-form button[type="submit"]');
+    if (!btn || !window.I18N) return;
+    btn.textContent = window.I18N.t(key).replace(/\{(\w+)\}/g, function (m, k) { return vars && k in vars ? vars[k] : m; });
+  }
+
   window.EDD_SUBMIT = function (url, init) {
     var payload = JSON.parse(init.body);
     var answers = payload.answers;
@@ -2209,14 +2228,18 @@ textarea:focus {
       files.push({ fileName: 'signature.png', mimeType: 'image/png', fileBase64: signature.split(',')[1], isSignature: true });
     }
 
+    var done = 0;
+    if (files.length) progress('btn.uploading', { done: 0, total: files.length });
     return call('beginSubmission', payload.surveyType, answers.companyName || '').then(function (token) {
       return pool(files, PARALLEL_UPLOADS, function (f) {
         return call('uploadFile', token, f.fileName, f.mimeType, f.fileBase64).then(function (saved) {
           delete f.fileBase64;
           f.fileUrl = saved.url;
           if (f.isSignature) answers.signature = saved.url;
+          progress('btn.uploading', { done: ++done, total: files.length });
         });
       }).then(function () {
+        progress('btn.finishing');
         return call('finishSubmission', token, payload);
       });
     }).then(function () {
