@@ -84,6 +84,37 @@ app.get('/admin.html', adminPageCsp, function (req, res, next) {
   next();
 });
 
+// /edd/basic | advanced | full: the EDD questionnaires with answers and documents
+// going to Google Drive (apps-script/Code.gs) instead of this server. The page is the
+// website's own, plus edd-drive.js and the Apps Script web app URL; the browser
+// posts to Google directly, so nothing of the response passes through here.
+const EDD_DRIVE_ENDPOINT = process.env.EDD_DRIVE_ENDPOINT ||
+  'https://script.google.com/macros/s/AKfycbwArJNoK84doNFzQa7P-gKGCfuJ_GGZbZ8fJRZGIx9THSsLnxiFalhymc_b-Z2UsWUqIg/exec';
+const EDD_DRIVE_PAGES = { basic: 'basic-edd.html', advanced: 'advanced-edd.html', full: 'full-edd.html' };
+const eddDriveCsp = helmet.contentSecurityPolicy({
+  useDefaults: true,
+  directives: {
+    upgradeInsecureRequests: null,
+    // The web app answers with a redirect to script.googleusercontent.com.
+    connectSrc: ["'self'", 'https://script.google.com', 'https://script.googleusercontent.com'],
+  },
+});
+function escapeAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+app.get('/edd/:form', eddDriveCsp, function (req, res, next) {
+  const file = EDD_DRIVE_PAGES[req.params.form];
+  if (!file) return next();
+  require('fs').readFile(path.join(__dirname, 'public', file), 'utf8', function (err, html) {
+    if (err) return next(err);
+    const page = html
+      .replace('<head>', '<head>\n  <base href="/">\n  <meta name="edd-endpoint" content="' + escapeAttr(EDD_DRIVE_ENDPOINT) + '">')
+      // Before i18n.js, so a ?lang= link picks the language.
+      .replace('<script src="i18n.js"></script>', '<script src="edd-drive.js"></script>\n  <script src="i18n.js"></script>');
+    if (page.indexOf('edd-drive.js') < 0 || page.indexOf('edd-endpoint') < 0) return next(new Error(file + ': could not add edd-drive.js'));
+    res.setHeader('Cache-Control', 'no-cache');
+    res.type('html').send(page);
+  });
+});
+
 app.use(express.static(path.join(__dirname, 'public'), {
   dotfiles: 'deny',
   index: false, // no directory listing / implicit index.html at "/"

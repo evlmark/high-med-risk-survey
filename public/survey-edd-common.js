@@ -139,14 +139,16 @@
         answers.declarationOath = radio('oath');
         answers.declarationPep = radio('pep');
         answers.signature = signature.data();
-        return fetch('/api/submit', {
+        // edd-drive.js sets EDD_SUBMIT where answers go to Google Drive instead.
+        return (window.EDD_SUBMIT || window.fetch.bind(window))('/api/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ surveyType: surveyType, language: lang(), answers: answers }),
         });
       }).then(function (res) {
         if (!res || !res.ok) throw new Error('submit failed');
-        window.location.replace('success.html');
+        if (window.EDD_ON_SUCCESS) window.EDD_ON_SUCCESS();
+        else window.location.replace('success.html');
       }).catch(function (err) {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = t('btn.submit'); }
         showError((err && err.userMessage) || t('err.network'));

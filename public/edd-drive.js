@@ -1,17 +1,47 @@
-// Runs in the Apps Script web app page before survey-edd-common.js. build.js points
-// that file's submit and success steps here, so the questionnaire code stays the
-// same as on the website: instead of POST /api/submit, files go to Drive one by
-// one and the answers (with file links in place of the file contents) go to the
+// Sends an EDD questionnaire to Google Drive (the Apps Script in apps-script/Code.gs)
+// instead of the website's POST /api/submit. survey-edd-common.js calls
+// window.EDD_SUBMIT and window.EDD_ON_SUCCESS when they exist: files go to Drive one
+// by one, then the answers (with file links in place of the file contents) go to the
 // response spreadsheet.
+//
+// Two places load it:
+// - the Apps Script web app pages (build.js inlines it): calls go through
+//   google.script.run, and the success screen is shown in place;
+// - the website's /edd/<form> pages (server.js adds it): calls are POSTs to the web
+//   app URL in <meta name="edd-endpoint">. Those requests carry no Google cookies, so
+//   they work whatever Google accounts the browser is signed in to (opening the web
+//   app itself while signed in to an account without access fails with a Drive error).
 (function () {
   var PARALLEL_UPLOADS = 3;
 
+  // ?lang=es|en picks the language (i18n.js reads it from localStorage).
+  try {
+    var lang = new URLSearchParams(window.location.search).get('lang');
+    if (lang === 'es' || lang === 'en') localStorage.setItem('surveyLang', lang);
+  } catch (e) { /* storage blocked: the page keeps its default language */ }
+
+  var meta = document.querySelector('meta[name="edd-endpoint"]');
+  var endpoint = meta && meta.getAttribute('content');
+
   function call(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
-    return new Promise(function (resolve, reject) {
-      var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
-      runner[fn].apply(runner, args);
-    });
+    if (window.google && google.script && google.script.run) {
+      return new Promise(function (resolve, reject) {
+        var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        runner[fn].apply(runner, args);
+      });
+    }
+    // A string body is sent as text/plain: no CORS preflight, which Apps Script
+    // cannot answer. The reply comes from script.googleusercontent.com with CORS open.
+    return fetch(endpoint, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (out) {
+        if (!out.ok) throw new Error(out.error || 'Request failed');
+        return out.result;
+      });
   }
 
   // Every { fileName, fileBase64, mimeType } object anywhere in the answers.
@@ -61,9 +91,13 @@
     });
   };
 
-  // Same screen as success.html, shown in place: the page cannot navigate inside
-  // the Apps Script frame.
+  // On the website: the usual success page. In the Apps Script frame, which cannot
+  // navigate, the same screen (EDD_SUCCESS_HTML, from build.js) replaces the form.
   window.EDD_ON_SUCCESS = function () {
+    if (!window.EDD_SUCCESS_HTML) {
+      window.location.replace('/success.html');
+      return;
+    }
     var title = document.querySelector('.header h1');
     if (title) title.setAttribute('data-i18n', 'success.title');
     var form = document.getElementById('survey-form');

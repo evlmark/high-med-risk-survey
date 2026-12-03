@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds the Apps Script web app pages (apps-script/dist/*.html) from the website's
-// EDD pages: styles, scripts and logo are inlined, and the submit and success
-// steps of survey-edd-common.js are pointed at client-shim.js. The admin panel
+// EDD pages: styles, scripts and logo are inlined, plus public/edd-drive.js, which
+// sends the answers to Drive (survey-edd-common.js calls its hooks). The admin panel
 // (dist/admin.html) is the website's admin page on top of admin-shim.js.
 //   node apps-script/build.js
 const fs = require('fs');
@@ -18,14 +18,9 @@ function replaceOnce(text, from, to, where) {
   return text.replace(from, () => to);
 }
 
-// The questionnaire code is unchanged apart from where it sends answers and where it
-// goes afterwards.
 function scriptSource(name) {
   let js = read(name);
-  if (name === 'survey-edd-common.js') {
-    js = replaceOnce(js, "return fetch('/api/submit', {", "return window.EDD_SUBMIT('/api/submit', {", name);
-    js = replaceOnce(js, "window.location.replace('success.html');", 'window.EDD_ON_SUCCESS();', name);
-  }
+  if (name === 'survey-edd-common.js' && !/window\.EDD_SUBMIT/.test(js)) throw new Error(name + ': EDD_SUBMIT hook missing');
   if (name === 'admin.js') {
     // Photos load through admin-shim.js; other files open in Drive.
     js = replaceOnce(js, `'<img src="/api/admin/files/' + f.fileId + '"`, `'<img data-thumb="' + f.fileId + '"`, name);
@@ -40,7 +35,7 @@ const successHtml = read('success.html').match(/<div class="success-screen">[\s\
 if (!successHtml) throw new Error('success.html: .success-screen not found');
 const logo = 'data:image/png;base64,' + fs.readFileSync(path.join(PUB, 'logo.png')).toString('base64');
 const css = read('styles.css');
-const shim = fs.readFileSync(path.join(__dirname, 'client-shim.js'), 'utf8');
+const shim = scriptSource('edd-drive.js');
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const page of PAGES) {

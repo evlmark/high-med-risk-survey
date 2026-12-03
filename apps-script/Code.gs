@@ -11,6 +11,11 @@
 // &lang=en. setup() (or the first response) creates the folder ROOT_NAME inside
 // PARENT_ID with one spreadsheet (a tab per questionnaire) and a folder per response.
 //
+// Clients get the website's links (survey-empresa.up.railway.app/edd/basic | advanced
+// | full, see server.js): those pages post to this web app's doPost without Google
+// cookies. Opening the web app itself fails with a Drive error in a browser signed in
+// to a Google account that cannot open this script (a personal Gmail, say).
+//
 // External access: the public deployment belongs to pyme.forms@dif.tech, an account
 // IT put in an OU that may share outside the company (other accounts can only offer
 // "Anyone within Tecnologias Diffiere"). The project and the responses live in the
@@ -67,6 +72,22 @@ function doGet(e) {
     .setTitle(p.lang === 'en' ? 'Additional questions' : 'Preguntas adicionales')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// The same three calls as google.script.run, for the website's /edd/<form> pages
+// (public/edd-drive.js): POST {fn, args} as text, answer {ok, result | error}.
+var POST_CALLS = { beginSubmission: beginSubmission, uploadFile: uploadFile, finishSubmission: finishSubmission };
+
+function doPost(e) {
+  var out;
+  try {
+    var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!POST_CALLS.hasOwnProperty(req.fn)) throw new Error('Unknown call');
+    out = { ok: true, result: POST_CALLS[req.fn].apply(null, Array.isArray(req.args) ? req.args : []) };
+  } catch (err) {
+    out = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Script cache values are limited to 100 KB, so a page is stored in chunks.
