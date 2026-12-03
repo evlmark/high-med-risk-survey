@@ -362,7 +362,7 @@ app.get('/api/admin/submissions/export.csv', auth.requireAdmin, async function (
       const s = v == null ? '' : String(v);
       return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const header = ['ID', 'Date', 'Type', 'Company', 'Legal representative', 'Email', 'Docs attached'];
+    const header = ['ID', 'Date', 'Type', 'Company', 'Legal representative', 'Email', 'Case reviewed'];
     const lines = [header.join(',')];
     rows.forEach(function (r) {
       lines.push([

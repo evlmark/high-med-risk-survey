@@ -391,7 +391,7 @@ const regAnswers = (extra) => Object.assign({
   const expText = await exp.text();
   check('export needs auth', (await fetch(BASE + '/api/admin/submissions/export.csv')).status === 401, '');
   check('export is CSV', exp.status === 200 && /text\/csv/.test(exp.headers.get('content-type') || ''), exp.status + ' ' + exp.headers.get('content-type'));
-  check('export has header row', expText.replace(/^\uFEFF/, '').split('\r\n')[0] === 'ID,Date,Type,Company,Legal representative,Email,Docs attached', JSON.stringify(expText.slice(0,80)));
+  check('export has header row', expText.replace(/^\uFEFF/, '').split('\r\n')[0] === 'ID,Date,Type,Company,Legal representative,Email,Case reviewed', JSON.stringify(expText.slice(0,80)));
   check('export route not shadowed by :id', !/bad id|not found/.test(expText), expText.slice(0,60));
 
   // ---- docs-attached flag ----

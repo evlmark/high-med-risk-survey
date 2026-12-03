@@ -510,7 +510,7 @@ textarea:focus {
   border-radius: 6px;
 }
 
-/* "Documents attached to the company's case" toggle in the detail view. */
+/* "Case reviewed" toggle in the detail view. */
 .docs-attached-toggle {
   display: flex;
   align-items: center;
@@ -714,7 +714,7 @@ textarea:focus {
   color: #2e7d32;
 }
 
-/* "Docs attached" toggle in the list — clickable directly from the row. */
+/* "Case reviewed" toggle in the list — clickable directly from the row. */
 .docs-cell {
   text-align: center;
 }
@@ -898,12 +898,12 @@ textarea:focus {
 .admin-page .page,
 .admin-page {
   /* Use most of the screen so the whole submissions table — including the
-     "Docs attached" checkbox column — fits without horizontal scrolling. */
+     "Case reviewed" checkbox column — fits without horizontal scrolling. */
   max-width: min(1600px, 96vw);
 }
 
 /* Compact the list table and give each column a sensible share of the width so
-   the whole thing — including the "Docs attached" checkbox — fits on screen
+   the whole thing — including the "Case reviewed" checkbox — fits on screen
    without horizontal scrolling, and rows stay short. */
 .admin-table {
   table-layout: fixed;
@@ -921,7 +921,7 @@ textarea:focus {
 .admin-table th:nth-child(3), .admin-table td:nth-child(3) { width: 100px; }             /* Type */
 /* Company (4), Legal representative (5) and Email (6) share the rest. */
 .admin-table td:nth-child(6) { overflow-wrap: anywhere; }                                 /* Email can break long addresses */
-.admin-table th:nth-child(7), .admin-table td:nth-child(7) { width: 104px; }             /* Docs attached */
+.admin-table th:nth-child(7), .admin-table td:nth-child(7) { width: 104px; }             /* Case reviewed */
 
 .login-form {
   display: flex;
@@ -1269,7 +1269,7 @@ textarea:focus {
         <div class="results-table-wrap">
           <table class="results-table admin-table" id="list-table" hidden>
             <thead>
-              <tr><th>ID</th><th>Date</th><th>Type</th><th>Company</th><th>Legal representative</th><th>Email</th><th>Docs attached</th></tr>
+              <tr><th>ID</th><th>Date</th><th>Type</th><th>Company</th><th>Legal representative</th><th>Email</th><th>Case reviewed</th></tr>
             </thead>
             <tbody id="list-tbody"></tbody>
           </table>
@@ -1286,7 +1286,7 @@ textarea:focus {
         <div id="detail-meta" class="detail-meta"></div>
         <label class="docs-attached-toggle">
           <input type="checkbox" id="docs-attached-cb">
-          <span>Documents attached to the company's case</span>
+          <span>Case reviewed</span>
           <span class="docs-attached-status" id="docs-attached-status" hidden>Saved</span>
         </label>
         <div class="results-table-wrap">

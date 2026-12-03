@@ -315,7 +315,7 @@ function testNotification() {
 
 // ---- Admin panel (google.script.run from dist/admin.html) ----
 
-var DOCS_COL = 'Documentos adjuntos';
+var DOCS_COL = 'Caso revisado';
 var ID_PREFIX = { basic_edd: 'B', advanced_edd: 'A', full_edd: 'F' };
 
 // The caller's email, if they may use the admin panel: a corporate account running
@@ -452,7 +452,7 @@ function adminDetail(id) {
   return { submission: rec, files: files };
 }
 
-// Stored in a "Documentos adjuntos" column (added before JSON the first time).
+// Stored in a "Caso revisado" column (added before JSON the first time).
 function adminSetDocs(id, attached) {
   adminUser_();
   var loc = adminLocate_(id);
@@ -521,7 +521,7 @@ function adminPdf(bodyHtml) {
 function adminCsv(type) {
   adminUser_();
   var esc = function (v) { var s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  var lines = [['ID', 'Date', 'Type', 'Company', 'Legal representative', 'Docs attached', 'Documents folder'].join(',')];
+  var lines = [['ID', 'Date', 'Type', 'Company', 'Legal representative', 'Case reviewed', 'Documents folder'].join(',')];
   adminList(type, '').forEach(function (r) {
     lines.push([r.id, r.created_at, SURVEYS[r.survey_type], r.company_name, r.legal_rep_name, r.docs_attached ? 'Yes' : 'No', r.folder_url].map(esc).join(','));
   });
